@@ -18,6 +18,7 @@ export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
     if (path.startsWith('/api/') || path.startsWith('/icon/') || path.startsWith('/callback/')) return proxy({ request, env }); // callback: webhook payOS, cổng thẻ cào
+    if (path.startsWith('/update/')) return update(request, env, path);
     if (path.startsWith('/assets/')) {
       const name = path.slice(8), data = Object.hasOwn(ASSETS, name) ? ASSETS[name] : null;
       if (!data) return new Response('Not found', { status: 404 });
@@ -27,3 +28,15 @@ export default {
     return new Response(html, { headers: HEADERS });
   },
 };
+
+// cap_nhat.bat tải bản mới qua đây khi repo riêng tư: /update/<update-manifest | mã commit>/<đường dẫn file>.
+// Token GitHub (secret GH_TOKEN, chỉ đọc) chỉ nằm trên Cloudflare; máy tải phải gửi đúng khoá chung UPDATE_KEY.
+async function update(request, env, path) {
+  if (!env.UPDATE_KEY || request.headers.get('x-update-key') !== env.UPDATE_KEY) return new Response('Forbidden', { status: 403 });
+  const m = path.match(/^\/update\/(update-manifest|[0-9a-f]{40})\/(.+)$/);
+  if (!m || m[2].split('/').some(s => s === '' || s === '.' || s === '..')) return new Response('Not found', { status: 404 });
+  const headers = { 'user-agent': 'nro-update' };
+  if (env.GH_TOKEN) headers.authorization = 'token ' + env.GH_TOKEN;
+  const res = await fetch(`https://raw.githubusercontent.com/Eng77-gif/Nro_Project/${m[1]}/${m[2]}`, { headers });
+  return new Response(res.body, { status: res.status, headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } });
+}

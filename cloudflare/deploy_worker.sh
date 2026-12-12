@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 NAME="${WORKER_NAME:-nro-web}"
 API="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/workers/scripts/$NAME"
 if [ -n "${PROXY_KEY:-}" ]; then
-  META=$(printf '{"main_module":"worker.js","compatibility_date":"2024-09-23","bindings":[{"type":"plain_text","name":"BACKEND_URL","text":"%s"},{"type":"secret_text","name":"PROXY_KEY","text":"%s"}]}' "$BACKEND_URL" "$PROXY_KEY")
+  META=$(printf '{"main_module":"worker.js","compatibility_date":"2024-09-23","bindings":[{"type":"plain_text","name":"BACKEND_URL","text":"%s"},{"type":"secret_text","name":"PROXY_KEY","text":"%s"}],"keep_bindings":["secret_text","kv_namespace"]}' "$BACKEND_URL" "$PROXY_KEY")
 else # cập nhật giao diện: giữ BACKEND_URL / PROXY_KEY đã đặt trên Cloudflare
   META='{"main_module":"worker.js","compatibility_date":"2024-09-23","keep_bindings":["plain_text","secret_text","kv_namespace"]}'
 fi

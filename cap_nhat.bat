@@ -33,13 +33,15 @@ function Retry([scriptblock]$job) {
 $wc = New-Object Net.WebClient
 $wc.Headers.Add('User-Agent', 'nro-update')
 $wc.Encoding = [Text.Encoding]::UTF8
-# repo rieng tu: token trong token.txt (giong bo tai exe), khong co thi lay token sao luu da dat tren panel (backup.properties)
-$tok = ''
-if (Test-Path 'token.txt') { $tok = (Get-Content 'token.txt' -TotalCount 1).Trim() }
-elseif (Test-Path 'backup.properties') { $t = Select-String -Path 'backup.properties' -Pattern '^token=(.+)$' | Select-Object -First 1; if ($t) { $tok = $t.Matches[0].Groups[1].Value.Trim() } }
-if ($tok) { $wc.Headers.Add('Authorization', 'token ' + $tok) }
+# repo rieng tu: mac dinh tai qua Cloudflare Worker (Worker giu token GitHub, may chi gui khoa chung duoi day).
+# Co token.txt canh file thi tai thang tu GitHub bang token do.
+$Base = 'https://nro-web.dov77471.workers.dev/update'
+if (Test-Path 'token.txt') {
+    $Base = "https://raw.githubusercontent.com/$Repo"
+    $wc.Headers.Add('Authorization', 'token ' + (Get-Content 'token.txt' -TotalCount 1).Trim())
+} else { $wc.Headers.Add('x-update-key', 'GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP') }
 # tai byte roi giai ma UTF-8 ro rang (duong dan co dau tieng Viet); gan trong khoi de PowerShell khong tach mang byte
-Retry { $script:manBytes = $wc.DownloadData("https://raw.githubusercontent.com/$Repo/update-manifest/manifest.txt?t=" + [DateTime]::Now.Ticks) }
+Retry { $script:manBytes = $wc.DownloadData("$Base/update-manifest/manifest.txt?t=" + [DateTime]::Now.Ticks) }
 $man = [Text.Encoding]::UTF8.GetString($script:manBytes)
 $lines = $man -split "`n" | Where-Object { $_ -ne '' }
 $sha = $lines[0].Substring(2).Trim()
@@ -137,7 +139,7 @@ $total = 0L; foreach ($r in $need) { $total += $r[1] }
 $done = 0L; $k = 0; $failed = New-Object Collections.ArrayList
 foreach ($r in $need) {
     $k++
-    $url = "https://raw.githubusercontent.com/$Repo/$sha/" + (($r[2] -split '/' | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/')
+    $url = "$Base/$sha/" + (($r[2] -split '/' | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/')
     $full = Join-Path $here ($r[2] -replace '/', '\')
     New-Item -ItemType Directory -Force -Path (Split-Path $full) | Out-Null
     Bar (100.0 * $done / [Math]::Max(1, $total)) ('Tai ' + $k + '/' + $need.Count + ': ' + [IO.Path]::GetFileName($r[2]))
