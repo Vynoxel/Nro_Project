@@ -32,3 +32,13 @@ func TestRemoveDroppedOnlySafeList(t *testing.T) {
 		}
 	}
 }
+
+func TestParseManifest(t *testing.T) {
+	es, err := parseManifest("# 0123456789012345678901234567890123456789\nabc\t12\tdata/Lệnh a.txt\nbad line\n")
+	if err != nil || ref != "0123456789012345678901234567890123456789" || len(es) != 1 || es[0].Size != 12 || es[0].Path != "data/Lệnh a.txt" || es[0].Sha != "abc" {
+		t.Fatalf("%v %v %q", es, err, ref)
+	}
+	if _, err := parseManifest("<html>"); err == nil {
+		t.Fatal("nhận nhầm trang lỗi")
+	}
+}

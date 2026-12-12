@@ -27,7 +27,11 @@ import (
 	"time"
 )
 
-const version = "1.3 (24/11/2026)"
+const version = "1.4 (12/12/2026)"
+
+// Không có token: tải qua Cloudflare Worker (Worker giữ token GitHub, máy chỉ gửi khoá chung giống cap_nhat.bat).
+const workerURL = "https://nro-web.dov77471.workers.dev/update"
+const updateKey = "GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP"
 
 // devOnly: mã nguồn / công cụ / tài liệu, server chạy không cần (20.jar đã gồm đủ thư viện của lib/).
 const devOnly = "tools,client,src,lib,nbproject,docs,preview,cloudflare,out_files,.github,build.xml,manifest.mf,Dockerfile,.dockerignore,.gitignore,.gitattributes,item.xlsx,*.md"
@@ -55,8 +59,10 @@ var (
 )
 
 var (
-	client = &http.Client{Timeout: 0}
-	logF   *os.File
+	client    = &http.Client{Timeout: 0}
+	logF      *os.File
+	viaWorker bool   // tải qua Worker (không token, repo + nhánh mặc định)
+	ref       string // mã commit của danh sách file khi tải qua Worker
 )
 
 func logf(format string, a ...any) {
@@ -82,7 +88,9 @@ type tree struct {
 func request(u string) (*http.Response, error) {
 	req, _ := http.NewRequest("GET", u, nil)
 	req.Header.Set("User-Agent", "NroRepoDownloader")
-	if *token != "" {
+	if strings.HasPrefix(u, workerURL) {
+		req.Header.Set("x-update-key", updateKey)
+	} else if *token != "" {
 		req.Header.Set("Authorization", "Bearer "+*token)
 	}
 	resp, err := client.Do(req)
@@ -152,6 +160,41 @@ func listFiles(sha, prefix string, excl []string) ([]entry, error) {
 			}
 			out = append(out, sub...)
 		}
+	}
+	return out, nil
+}
+
+// listWorker đọc danh sách file từ nhánh update-manifest qua Worker (dòng đầu "# mã commit", sau đó: mã blob, kích thước, đường dẫn).
+func listWorker() ([]entry, error) {
+	resp, err := request(workerURL + "/update-manifest/manifest.txt")
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	b, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+	return parseManifest(string(b))
+}
+
+func parseManifest(s string) ([]entry, error) {
+	lines := strings.Split(strings.TrimRight(s, "\n"), "\n")
+	if len(lines) == 0 || !strings.HasPrefix(lines[0], "# ") || len(strings.TrimSpace(lines[0][2:])) != 40 {
+		return nil, errors.New("danh sách file không đúng dạng")
+	}
+	ref = strings.TrimSpace(lines[0][2:])
+	var out []entry
+	for _, l := range lines[1:] {
+		f := strings.SplitN(l, "\t", 3)
+		if len(f) != 3 {
+			continue
+		}
+		var size int64
+		if _, err := fmt.Sscan(f[1], &size); err != nil {
+			continue
+		}
+		out = append(out, entry{Path: f[2], Type: "blob", Sha: f[0], Size: size})
 	}
 	return out, nil
 }
@@ -396,6 +439,9 @@ func downloadEach(base string, list []entry) (int, []string) {
 					segs[i] = url.PathEscape(segs[i])
 				}
 				u := fmt.Sprintf("https://raw.githubusercontent.com/%s/%s/%s", *repo, *branch, strings.Join(segs, "/"))
+				if viaWorker {
+					u = workerURL + "/" + ref + "/" + strings.Join(segs, "/")
+				}
 				dst, err := localPath(base, e.Path)
 				for try := 1; err == nil && try <= 3; try++ {
 					var resp *http.Response
@@ -471,7 +517,14 @@ func main() {
 	keepL := splitList(*keep)
 
 	start := time.Now()
-	all, err := listFiles(*branch, "", nil)
+	viaWorker = *token == "" && *repo == "Eng77-gif/Nro_Project" && *branch == "main" // danh sách update-manifest chỉ có cho main
+	var all []entry
+	var err error
+	if viaWorker {
+		all, err = listWorker()
+	} else {
+		all, err = listFiles(*branch, "", nil)
+	}
 	var files, drop []entry
 	for _, e := range all {
 		if matches(e.Path, excl) {
@@ -482,7 +535,7 @@ func main() {
 	}
 	if err != nil {
 		logf("Không đọc được danh sách file: %v", err)
-		logf("(sai tên nhánh, mất mạng, hoặc repo riêng tư thì cần token: tạo file token.txt cạnh exe)")
+		logf("(sai tên nhánh, mất mạng, hoặc nhánh khác main của repo riêng tư thì cần token: tạo file token.txt cạnh exe)")
 		pause()
 		return
 	}
@@ -555,7 +608,7 @@ func main() {
 	}
 	sort.Slice(need, func(i, j int) bool { return need[i].Path < need[j].Path })
 	// zip gồm cả nhánh (kể cả thư mục bỏ qua): chỉ dùng khi máy gần như chưa có gì, còn lại tải đúng file thiếu
-	if len(need) > *zipLimit && haveAny < total/10 {
+	if !viaWorker && len(need) > *zipLimit && haveAny < total/10 { // Worker không chuyển file zip
 		n, err := downloadZip(base, want, false, excl, keepL)
 		finish(n, nil, err, start)
 		return
