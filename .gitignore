@@ -33,6 +33,7 @@ __pycache__/
 /backup.key
 /sql/*.tmp
 /backup.properties
+/token.txt
 /sql/import.pending
 /sql/*.dl
 /backup.key.old

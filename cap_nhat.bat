@@ -33,6 +33,11 @@ function Retry([scriptblock]$job) {
 $wc = New-Object Net.WebClient
 $wc.Headers.Add('User-Agent', 'nro-update')
 $wc.Encoding = [Text.Encoding]::UTF8
+# repo rieng tu: token trong token.txt (giong bo tai exe), khong co thi lay token sao luu da dat tren panel (backup.properties)
+$tok = ''
+if (Test-Path 'token.txt') { $tok = (Get-Content 'token.txt' -TotalCount 1).Trim() }
+elseif (Test-Path 'backup.properties') { $t = Select-String -Path 'backup.properties' -Pattern '^token=(.+)$' | Select-Object -First 1; if ($t) { $tok = $t.Matches[0].Groups[1].Value.Trim() } }
+if ($tok) { $wc.Headers.Add('Authorization', 'token ' + $tok) }
 # tai byte roi giai ma UTF-8 ro rang (duong dan co dau tieng Viet); gan trong khoi de PowerShell khong tach mang byte
 Retry { $script:manBytes = $wc.DownloadData("https://raw.githubusercontent.com/$Repo/update-manifest/manifest.txt?t=" + [DateTime]::Now.Ticks) }
 $man = [Text.Encoding]::UTF8.GetString($script:manBytes)
@@ -46,7 +51,7 @@ Write-Host ('Ban dang dung : ' + $(if ($cur) { $cur } else { 'chua ro' }))
 Write-Host ('Ban moi nhat  : ' + $short)
 
 # file khong cap nhat: cau hinh / du lieu rieng cua may
-$skip = @('Config.properties', 'backup.key', 'VERSION')
+$skip = @('Config.properties', 'backup.key', 'VERSION', 'token.txt')
 # khong can tren may Windows chay server: ma nguon, cong cu, tai lieu, file chay Linux/Termux (.sh). 20.jar da gom du thu vien cua lib/
 $devDirs = @('src/', 'tools/', 'client/', 'lib/', 'nbproject/', 'docs/', 'preview/', 'cloudflare/', 'out_files/', '.github/')
 $devFiles = @('build.xml', 'manifest.mf', 'Dockerfile', '.dockerignore', '.gitignore', '.gitattributes', 'item.xlsx')
