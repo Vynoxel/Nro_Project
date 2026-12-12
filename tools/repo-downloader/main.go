@@ -348,6 +348,9 @@ func (p *progressReader) Read(b []byte) (int, error) {
 func downloadZip(base string, want map[string]entry, all bool, excl, keepL []string) (int, error) {
 	zipPath := filepath.Join(base, ".nro_download.zip")
 	u := fmt.Sprintf("https://codeload.github.com/%s/zip/refs/heads/%s", *repo, *branch)
+	if viaWorker {
+		u = workerURL + "/zip/" + ref
+	}
 	var err error
 	for try := 1; try <= 3; try++ {
 		logf("Tải file zip của nhánh (lần %d)... file này gồm cả thư mục bị bỏ qua nên hơi lớn, chỉ tải 1 lần", try)
@@ -608,7 +611,7 @@ func main() {
 	}
 	sort.Slice(need, func(i, j int) bool { return need[i].Path < need[j].Path })
 	// zip gồm cả nhánh (kể cả thư mục bỏ qua): chỉ dùng khi máy gần như chưa có gì, còn lại tải đúng file thiếu
-	if !viaWorker && len(need) > *zipLimit && haveAny < total/10 { // Worker không chuyển file zip
+	if len(need) > *zipLimit && haveAny < total/10 {
 		n, err := downloadZip(base, want, false, excl, keepL)
 		finish(n, nil, err, start)
 		return

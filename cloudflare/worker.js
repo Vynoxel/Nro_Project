@@ -33,10 +33,12 @@ export default {
 // Token GitHub (secret GH_TOKEN, chỉ đọc) chỉ nằm trên Cloudflare; máy tải phải gửi đúng khoá chung UPDATE_KEY.
 async function update(request, env, path) {
   if (!env.UPDATE_KEY || request.headers.get('x-update-key') !== env.UPDATE_KEY) return new Response('Forbidden', { status: 403 });
-  const m = path.match(/^\/update\/(update-manifest|[0-9a-f]{40})\/(.+)$/);
-  if (!m || m[2].split('/').some(s => s === '' || s === '.' || s === '..')) return new Response('Not found', { status: 404 });
+  const z = path.match(/^\/update\/zip\/([0-9a-f]{40})$/); // máy mới: cả nhánh 1 file zip (1 lượt gọi thay cho ~80.000 file)
+  const m = z ? null : path.match(/^\/update\/(update-manifest|[0-9a-f]{40})\/(.+)$/);
+  if (!z && (!m || m[2].split('/').some(s => s === '' || s === '.' || s === '..'))) return new Response('Not found', { status: 404 });
   const headers = { 'user-agent': 'nro-update' };
   if (env.GH_TOKEN) headers.authorization = 'token ' + env.GH_TOKEN;
-  const res = await fetch(`https://raw.githubusercontent.com/Eng77-gif/Nro_Project/${m[1]}/${m[2]}`, { headers });
+  const res = await fetch(z ? `https://codeload.github.com/Eng77-gif/Nro_Project/zip/${z[1]}`
+    : `https://raw.githubusercontent.com/Eng77-gif/Nro_Project/${m[1]}/${m[2]}`, { headers });
   return new Response(res.body, { status: res.status, headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' } });
 }
