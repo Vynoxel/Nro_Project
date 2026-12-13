@@ -54,14 +54,15 @@ final class Ui {
         a = act;
         den = act.getResources().getDisplayMetrics().density;
         dark = (act.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        // tông hồng sáng (theo kiểu app March7th Assistant): nền hồng nhạt, thẻ trắng, màu nhấn hồng; tối: tím than + hồng
         if (dark) {
-            BG = 0xff0c0f16; S1 = 0xff151922; S2 = 0xff1d222d; S3 = 0xff282e3b; ON = 0xffeef0f5; SUB = 0xff8f97aa;
-            PRI = 0xffff9838; ONPRI = 0xff1f1205; PRIC = 0xff35230f; ONPRIC = 0xffffc488;
-            OK = 0xff34d399; OKC = 0xff0f2a21; BAD = 0xfff87171; BADC = 0xff3a1619; WARN = 0xfffbbf24; WARNC = 0xff362708; LINE = 0xff20252f;
+            BG = 0xff16111a; S1 = 0xff211a25; S2 = 0xff2a2030; S3 = 0xff36293d; ON = 0xfff6eef4; SUB = 0xffb4a2b0;
+            PRI = 0xffff7aa9; ONPRI = 0xff2b0a19; PRIC = 0xff3f2234; ONPRIC = 0xffffb6d0;
+            OK = 0xff5fd6a0; OKC = 0xff123026; BAD = 0xffff7b8e; BADC = 0xff3d161d; WARN = 0xfffbbf24; WARNC = 0xff362708; LINE = 0xff30253a;
         } else {
-            BG = 0xfff5f3f0; S1 = 0xffffffff; S2 = 0xfff3efea; S3 = 0xffe7e1d8; ON = 0xff1c1917; SUB = 0xff736c66;
-            PRI = 0xffe8650a; ONPRI = 0xffffffff; PRIC = 0xffffeddc; ONPRIC = 0xff9a3c05;
-            OK = 0xff16a34a; OKC = 0xffe6f6ec; BAD = 0xffdc2626; BADC = 0xfffdecec; WARN = 0xffd97706; WARNC = 0xfffdf3e2; LINE = 0xffece6de;
+            BG = 0xfffdf2f6; S1 = 0xffffffff; S2 = 0xfffbeef4; S3 = 0xfff4e0ea; ON = 0xff2b2029; SUB = 0xff7b6a75;
+            PRI = 0xffd63f7c; ONPRI = 0xffffffff; PRIC = 0xfffbe2ed; ONPRIC = 0xffb02a63;
+            OK = 0xff1d9a62; OKC = 0xffe3f6ec; BAD = 0xffd2394f; BADC = 0xfffdecee; WARN = 0xffc27400; WARNC = 0xfffdf3e2; LINE = 0xfff2e2ea;
         }
     }
 

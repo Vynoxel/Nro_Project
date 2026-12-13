@@ -37,7 +37,7 @@ import static vn.nro.panel.Ui.*;
  */
 public class MainActivity extends Activity {
     static final int PORT = 8088; // panel.port mặc định trong Config.properties
-    static final String[][] TABS = {{"home", "home", "Tổng quan"}, {"players", "users", "Người chơi"}, {"bosses", "boss", "Boss"}, {"events", "event", "Sự kiện"}, {"more", "more", "Thêm"}};
+    static final String[][] TABS = {{"home", "home", "Trang chủ"}, {"players", "users", "Người chơi"}, {"bosses", "boss", "Boss"}, {"events", "event", "Sự kiện"}, {"more", "more", "Thêm"}};
 
     SharedPreferences prefs;
     final ArrayList<Screen> stack = new ArrayList<Screen>();
@@ -450,8 +450,9 @@ public class MainActivity extends Activity {
         body.addView(sv);
         View fab = s.fab();
         if (fab != null) {
-            FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(H, H, Gravity.BOTTOM | Gravity.END);
-            fl.setMargins(0, 0, dp(16), dp(16));
+            boolean wide = "wide".equals(fab.getTag()); // nút dài hết bề ngang (Trang chủ)
+            FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(wide ? W : H, H, Gravity.BOTTOM | Gravity.END);
+            fl.setMargins(wide ? dp(16) : 0, 0, dp(16), dp(wide ? 12 : 16));
             fab.setElevation(dp(4));
             body.addView(fab, fl);
         }
@@ -496,7 +497,7 @@ public class MainActivity extends Activity {
             pill.setBackground(shape(sel ? PRIC : 0, 99));
             pill.addView(ic(t[1], sel ? ONPRIC : SUB, 24), new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
             it.addView(pill, new LinearLayout.LayoutParams(dp(60), dp(32)));
-            TextView l = line(t[2], 12, sel ? ON : SUB, sel);
+            TextView l = line(t[2], 12, sel ? PRI : SUB, sel);
             l.setGravity(Gravity.CENTER);
             add(it, l, 4);
             it.setContentDescription(t[2]);
