@@ -12,7 +12,7 @@ Repo để riêng tư nên server tải qua Cloudflare Worker (Worker giữ toke
 
 Máy Termux cài từ trước (bản cập nhật bằng git): chạy một lần lệnh dưới, các lần sau mục **5 Cập nhật** tự đi qua Cloudflare:
 ```
-cd ~/nro_server && nro stop; curl -sfL -H "x-update-key: GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP" -o .nro_dl https://nro-web.dov77471.workers.dev/update/main/tools/NroRepoDownloader-linux-arm64 && chmod +x .nro_dl && ./.nro_dl -out . -nopause && chmod +x nro_termux.sh && nro start
+cd ~/nro_server && nro stop; curl -sfL -H "x-update-key: GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP" -o .nro_dl https://nro-web.dov77471.workers.dev/update/main/tools/NroRepoDownloader-android-arm64 && chmod +x .nro_dl && ./.nro_dl -out . -nopause && chmod +x nro_termux.sh && nro start
 ```
 
 ## Dùng hằng ngày: gõ `nro`

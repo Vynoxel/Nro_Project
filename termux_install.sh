@@ -13,10 +13,10 @@ pkg install -y curl git openjdk-21 mariadb
 # (bỏ mã nguồn / công cụ / file Windows), máy đã có thì chỉ tải file đổi và giữ Config.properties.
 K='GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP'
 W=https://nro-web.dov77471.workers.dev/update
-A=arm64; [ "$(uname -m)" = x86_64 ] && A=amd64
+[ "$(uname -m)" = aarch64 ] || { echo "Máy $(uname -m) chưa có bộ tải (chỉ có cho Android 64-bit arm)."; exit 1; }
 mkdir -p "$DIR"
 echo ">> Tải server (lần đầu khoảng 900 MB) ..."
-curl -sfL -H "x-update-key: $K" -o "$DIR/.nro_dl" "$W/main/tools/NroRepoDownloader-linux-$A"
+curl -sfL -H "x-update-key: $K" -o "$DIR/.nro_dl" "$W/main/tools/NroRepoDownloader-android-arm64"
 chmod +x "$DIR/.nro_dl"
 "$DIR/.nro_dl" -out "$DIR" -nopause < /dev/null
 chmod +x "$DIR/nro_termux.sh"

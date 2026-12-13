@@ -463,8 +463,9 @@ ip_info() {
 UPDATE_KEY='GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP'
 dl_update() {
     local a b="$DIR/.nro_dl"
-    case "$(uname -m)" in aarch64|arm64) a=arm64 ;; x86_64) a=amd64 ;; *) echo "Máy $(uname -m) chưa có bộ tải."; return 1 ;; esac
-    { curl -sfL -m 300 -H "x-update-key: $UPDATE_KEY" -o "$b.tmp" "$WEB_URL/update/main/tools/NroRepoDownloader-linux-$a" \
+    # Android chỉ chạy file PIE (bản linux tĩnh báo "unexpected e_type: 2"): dùng bản build GOOS=android
+    case "$(uname -m)" in aarch64|arm64) a=android-arm64 ;; *) echo "Máy $(uname -m) chưa có bộ tải (chỉ có cho Android 64-bit arm)."; return 1 ;; esac
+    { curl -sfL -m 300 -H "x-update-key: $UPDATE_KEY" -o "$b.tmp" "$WEB_URL/update/main/tools/NroRepoDownloader-$a" \
         && chmod +x "$b.tmp" && mv -f "$b.tmp" "$b"; } || [ -x "$b" ] || return 1
     "$b" -out "$DIR" -nopause < /dev/null
 }
