@@ -29,7 +29,7 @@ import (
 	"time"
 )
 
-const version = "1.5 (13/12/2026)"
+const version = "1.6 (13/12/2026)"
 
 // Không có token: tải qua Cloudflare Worker (Worker giữ token GitHub, máy chỉ gửi khoá chung giống cap_nhat.bat).
 const workerURL = "https://nro-web.dov77471.workers.dev/update"
@@ -524,9 +524,19 @@ func nameserver(conf string) string {
 }
 
 func main() {
+	// Termux (Android 10+) chạy file qua /system/bin/linker64: os.Args = [linker64, đường dẫn bộ tải, -out, ...] nên
+	// flag dừng ở đường dẫn và bỏ hết tham số; os.Executable() trả về linker64. Bỏ đường dẫn thừa, lấy thư mục thật.
+	if len(os.Args) > 1 && !strings.HasPrefix(os.Args[1], "-") {
+		if st, err := os.Stat(os.Args[1]); err == nil && st.Mode().IsRegular() {
+			os.Args = os.Args[1:]
+		}
+	}
 	flag.Parse()
 	fixDNS()
 	exe, _ := os.Executable()
+	if strings.Contains(filepath.Base(exe), "linker") {
+		exe, _ = filepath.Abs(os.Args[0])
+	}
 	exeDir := filepath.Dir(exe)
 	if *token == "" {
 		if b, err := os.ReadFile(filepath.Join(exeDir, "token.txt")); err == nil {
