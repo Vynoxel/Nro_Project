@@ -129,7 +129,7 @@ Máy chủ game nghe ở cổng `14445`, panel ở `http://<ip>:8088/`, web ngư
 Cài **Termux** (F-Droid / GitHub) rồi dán một dòng, script tự cài Java 21 + MariaDB, tải server, tạo database và bật server:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/Eng77-gif/Nro_Project/main/termux_install.sh | bash
+pkg install -y curl && curl -sfL -H "x-update-key: GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP" https://nro-web.dov77471.workers.dev/update/main/termux_install.sh | bash
 ```
 
 Sau đó gõ `nro` để mở menu: bật / tắt / khởi động lại, xem log, cập nhật từ GitHub, sao lưu / khôi phục database, đổi RAM. Chơi ngay trên điện thoại đó bằng client trỏ `127.0.0.1:14445`; máy khác cùng wifi vào IP điện thoại. Chi tiết: [HUONG_DAN_TERMUX.md](HUONG_DAN_TERMUX.md).

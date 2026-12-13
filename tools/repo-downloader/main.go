@@ -7,6 +7,7 @@ package main
 import (
 	"archive/zip"
 	"bufio"
+	"context"
 	"crypto/sha1"
 	"encoding/hex"
 	"encoding/json"
@@ -14,6 +15,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -27,7 +29,7 @@ import (
 	"time"
 )
 
-const version = "1.4 (12/12/2026)"
+const version = "1.5 (13/12/2026)"
 
 // Không có token: tải qua Cloudflare Worker (Worker giữ token GitHub, máy chỉ gửi khoá chung giống cap_nhat.bat).
 const workerURL = "https://nro-web.dov77471.workers.dev/update"
@@ -492,8 +494,37 @@ func ask(r *bufio.Reader, q, def string) string {
 	return s
 }
 
+// Android (Termux) không có /etc/resolv.conf, bộ phân giải tên miền của Go khi đó hỏi 127.0.0.1 và thất bại:
+// dùng máy chủ DNS trong resolv.conf của Termux, không có thì 1.1.1.1.
+func fixDNS() {
+	if _, err := os.Stat("/etc/resolv.conf"); err == nil {
+		return
+	}
+	ns := "1.1.1.1"
+	if b, err := os.ReadFile(filepath.Join(os.Getenv("PREFIX"), "etc", "resolv.conf")); err == nil {
+		if s := nameserver(string(b)); s != "" {
+			ns = s
+		}
+	}
+	net.DefaultResolver.PreferGo = true
+	net.DefaultResolver.Dial = func(ctx context.Context, network, _ string) (net.Conn, error) {
+		var d net.Dialer
+		return d.DialContext(ctx, network, net.JoinHostPort(ns, "53"))
+	}
+}
+
+func nameserver(conf string) string {
+	for _, l := range strings.Split(conf, "\n") {
+		if f := strings.Fields(l); len(f) >= 2 && f[0] == "nameserver" {
+			return f[1]
+		}
+	}
+	return ""
+}
+
 func main() {
 	flag.Parse()
+	fixDNS()
 	exe, _ := os.Executable()
 	exeDir := filepath.Dir(exe)
 	if *token == "" {
@@ -613,7 +644,23 @@ func main() {
 	// zip gồm cả nhánh (kể cả thư mục bỏ qua): chỉ dùng khi máy gần như chưa có gì, còn lại tải đúng file thiếu
 	if len(need) > *zipLimit && haveAny < total/10 {
 		n, err := downloadZip(base, want, false, excl, keepL)
-		finish(n, nil, err, start)
+		var failed []string
+		if err == nil { // file .gitattributes export-ignore (vd. nro_termux.sh) không có trong zip: tải riêng
+			var miss []entry
+			for _, e := range need {
+				if dst, e2 := localPath(base, e.Path); e2 == nil {
+					if _, e3 := os.Stat(dst); errors.Is(e3, os.ErrNotExist) {
+						miss = append(miss, e)
+					}
+				}
+			}
+			if len(miss) > 0 {
+				var k int
+				k, failed = downloadEach(base, miss)
+				n += k
+			}
+		}
+		finish(n, failed, err, start)
 		return
 	}
 	n, failed := downloadEach(base, need)

@@ -1,26 +1,24 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Cài server NRO lên Termux bằng một dòng:
-#   curl -sL https://raw.githubusercontent.com/Eng77-gif/Nro_Project/main/termux_install.sh | bash
+# Cài / cập nhật server NRO trên Termux (lệnh một dòng trong HUONG_DAN_TERMUX.md).
 # Tải server từ GitHub về ~/nro_server, cài Java 21 + MariaDB, tạo database, tạo lệnh `nro` (menu) rồi bật server.
 set -e
-REPO=https://github.com/Eng77-gif/Nro_Project
 DIR="$HOME/nro_server"
 
 echo ">> Cài gói cần thiết (vài phút) ..."
 yes | pkg update || true
-pkg install -y git openjdk-21 mariadb
+pkg install -y curl git openjdk-21 mariadb
 [ -d "$HOME/storage" ] || termux-setup-storage || true   # cho phép lưu bản sao lưu vào Download
 
-if [ -d "$DIR/.git" ]; then
-    echo ">> Đã có $DIR, cập nhật ..."
-    git -C "$DIR" checkout -- Config.properties 2>/dev/null || true
-    git -C "$DIR" pull --ff-only
-else
-    echo ">> Tải server từ GitHub (khoảng 1 GB) ..."
-    git clone --depth 1 "$REPO" "$DIR"
-fi
-# bỏ mã nguồn / công cụ / file Windows khỏi thư mục (xem slim() trong nro_termux.sh)
-(cd "$DIR" && eval "$(sed -n '/^slim() {/,/^}/p' nro_termux.sh)" && slim) || true
+# repo riêng tư: tải qua Cloudflare Worker (giữ token GitHub), máy gửi khoá chung. Bộ tải chỉ lấy file server cần chạy
+# (bỏ mã nguồn / công cụ / file Windows), máy đã có thì chỉ tải file đổi và giữ Config.properties.
+K='GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP'
+W=https://nro-web.dov77471.workers.dev/update
+A=arm64; [ "$(uname -m)" = x86_64 ] && A=amd64
+mkdir -p "$DIR"
+echo ">> Tải server (lần đầu khoảng 900 MB) ..."
+curl -sfL -H "x-update-key: $K" -o "$DIR/.nro_dl" "$W/main/tools/NroRepoDownloader-linux-$A"
+chmod +x "$DIR/.nro_dl"
+"$DIR/.nro_dl" -out "$DIR" -nopause < /dev/null
 chmod +x "$DIR/nro_termux.sh"
 bash "$DIR/nro_termux.sh" setup
 bash "$DIR/nro_termux.sh" start

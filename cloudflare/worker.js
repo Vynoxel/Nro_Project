@@ -29,12 +29,12 @@ export default {
   },
 };
 
-// cap_nhat.bat tải bản mới qua đây khi repo riêng tư: /update/<update-manifest | mã commit>/<đường dẫn file>.
+// cap_nhat.bat tải bản mới qua đây khi repo riêng tư: /update/<update-manifest | main | mã commit>/<đường dẫn file>, /update/zip/<mã commit>.
 // Token GitHub (secret GH_TOKEN, chỉ đọc) chỉ nằm trên Cloudflare; máy tải phải gửi đúng khoá chung UPDATE_KEY.
 async function update(request, env, path) {
   if (!env.UPDATE_KEY || request.headers.get('x-update-key') !== env.UPDATE_KEY) return new Response('Forbidden', { status: 403 });
   const z = path.match(/^\/update\/zip\/([0-9a-f]{40})$/); // máy mới: cả nhánh 1 file zip (1 lượt gọi thay cho ~80.000 file)
-  const m = z ? null : path.match(/^\/update\/(update-manifest|[0-9a-f]{40})\/(.+)$/);
+  const m = z ? null : path.match(/^\/update\/(update-manifest|main|[0-9a-f]{40})\/(.+)$/); // main: bản mới nhất (Termux lấy bộ tải / lệnh cài)
   if (!z && (!m || m[2].split('/').some(s => s === '' || s === '.' || s === '..'))) return new Response('Not found', { status: 404 });
   const headers = { 'user-agent': 'nro-update' };
   if (env.GH_TOKEN) headers.authorization = 'token ' + env.GH_TOKEN;

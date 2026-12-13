@@ -6,9 +6,14 @@ Server là Java 21 thuần, không cần root, chạy được Android 7 đến 
 1. Cài **Termux** từ F-Droid hoặc GitHub (bản trên Google Play đã cũ, không cài được gói).
 2. Mở Termux, dán:
 ```
-curl -sL https://raw.githubusercontent.com/Eng77-gif/Nro_Project/main/termux_install.sh | bash
+pkg install -y curl && curl -sfL -H "x-update-key: GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP" https://nro-web.dov77471.workers.dev/update/main/termux_install.sh | bash
 ```
-Script tự: cài git, Java 21, MariaDB → tải server từ GitHub về `~/nro_server` → tạo database, nạp dữ liệu, tạo user database `nro` / `nro123`, sửa `Config.properties` → tạo lệnh `nro` → bật server và in IP để kết nối.
+Repo để riêng tư nên server tải qua Cloudflare Worker (Worker giữ token GitHub, lệnh trên có sẵn khoá chung, không cần token). Script tự: cài Java 21, MariaDB → tải server về `~/nro_server` (chỉ file cần chạy) → tạo database, nạp dữ liệu, tạo user database `nro` / `nro123`, sửa `Config.properties` → tạo lệnh `nro` → bật server và in IP để kết nối.
+
+Máy Termux cài từ trước (bản cập nhật bằng git): chạy một lần lệnh dưới, các lần sau mục **5 Cập nhật** tự đi qua Cloudflare:
+```
+cd ~/nro_server && nro stop; curl -sfL -H "x-update-key: GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP" -o .nro_dl https://nro-web.dov77471.workers.dev/update/main/tools/NroRepoDownloader-linux-arm64 && chmod +x .nro_dl && ./.nro_dl -out . -nopause && chmod +x nro_termux.sh && nro start
+```
 
 ## Dùng hằng ngày: gõ `nro`
 Menu bấm 1 phím (không cần Enter), trạng thái tự làm mới mỗi 15 giây. Trên cùng là khung **Trạng thái** (đang chạy / đã tắt, thời gian chạy, RAM, MariaDB, chạy ngầm) và **Kết nối** (IP game, wifi, panel, mật khẩu panel); khung tự co theo bề rộng màn hình.

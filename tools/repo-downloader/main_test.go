@@ -42,3 +42,12 @@ func TestParseManifest(t *testing.T) {
 		t.Fatal("nhận nhầm trang lỗi")
 	}
 }
+
+func TestNameserver(t *testing.T) {
+	if s := nameserver("# Termux\nnameserver 8.8.8.8\nnameserver 8.8.4.4\n"); s != "8.8.8.8" {
+		t.Fatal(s)
+	}
+	if s := nameserver("search x\n"); s != "" {
+		t.Fatal(s)
+	}
+}

@@ -458,19 +458,21 @@ ip_info() {
     row "Web  " "${CY}http://${ip:-127.0.0.1}:8080${C0} ${GR}$(tunnel_url)${C0}"
 }
 
-# chỉ lấy file server cần chạy: bỏ mã nguồn / công cụ / tài liệu và file chạy Windows (.bat .exe) khỏi thư mục (20.jar đã gồm thư viện lib/)
-slim() {
-    git config core.sparseCheckout true
-    printf '%s\n' '/*' '!/src/' '!/tools/' '!/client/' '!/lib/' '!/nbproject/' '!/docs/' '!/preview/' '!/cloudflare/' '!/out_files/' '!/.github/' \
-        '!/build.xml' '!/manifest.mf' '!/Dockerfile' '!/item.xlsx' '!/*.bat' '!/*.exe' '!/*.md' > "$(git rev-parse --git-dir)/info/sparse-checkout"
-    git read-tree -mu HEAD 2>/dev/null || true
+# repo riêng tư: cập nhật bằng NroRepoDownloader qua Cloudflare Worker (Worker giữ token GitHub, máy chỉ gửi khoá chung).
+# Bộ tải chỉ lấy file đã đổi, bỏ mã nguồn / công cụ / file Windows, giữ Config.properties của máy.
+UPDATE_KEY='GBWqj7ptB_fj8MPWnnPf3Yg61_ssu6AP'
+dl_update() {
+    local a b="$DIR/.nro_dl"
+    case "$(uname -m)" in aarch64|arm64) a=arm64 ;; x86_64) a=amd64 ;; *) echo "Máy $(uname -m) chưa có bộ tải."; return 1 ;; esac
+    { curl -sfL -m 300 -H "x-update-key: $UPDATE_KEY" -o "$b.tmp" "$WEB_URL/update/main/tools/NroRepoDownloader-linux-$a" \
+        && chmod +x "$b.tmp" && mv -f "$b.tmp" "$b"; } || [ -x "$b" ] || return 1
+    "$b" -out "$DIR" -nopause < /dev/null
 }
 
 update() {
     local was=0; running && was=1 && stop
-    conf_save; git checkout -- Config.properties data/update_data/part 2>/dev/null # part: server ghi lại mỗi lần bật
-    slim
-    spin "Tải bản mới từ GitHub" git pull --ff-only || warn "Không cập nhật được (mạng hoặc file sửa tay bị trùng)."
+    conf_save
+    spin "Tải bản mới (qua Cloudflare)" dl_update || warn "Không cập nhật được (mạng hoặc Cloudflare). Xem $DIR/tai_repo_nhat_ky.txt"
     chmod +x "$DIR/nro_termux.sh"
     sleep 1
     # chạy lại bằng bản script vừa tải (menu đang mở vẫn giữ code cũ trong bộ nhớ)
@@ -547,11 +549,11 @@ gh_menu() {
            printf "  ${Y}Ghi đè dữ liệu máy này? Bấm ${B}y${C0}${Y}:${C0} "; read -rsn1 k; echo
            [ "$k" = y ] || { echo "  Huỷ."; return; }
            local was=0; running && was=1 && stop
-           conf_save; git checkout -- Config.properties data/update_data/part 2>/dev/null # part: server ghi lại mỗi lần bật
-           spin "Tải bản mới từ GitHub" git pull --ff-only
+           conf_save
+           spin "Tải bản mới (qua Cloudflare)" dl_update
            config_db
            [ -f sql/team2026.sql.enc ] || { err "GitHub chưa có sql/team2026.sql.enc."; return; }
-           row "Bản trên GitHub:" "$(git log -1 --format='%cd' --date=format:'%d/%m/%Y %H:%M' -- sql/team2026.sql.enc)"
+           row "Bản trên GitHub:" "$(date -r sql/team2026.sql.enc '+%d/%m/%Y %H:%M' 2>/dev/null)"
            import_retry && ok "Đã nạp dữ liệu từ GitHub."
            [ $was = 1 ] && start ;;
         4) echo "  Tạo token: github.com > Settings > Developer settings > Personal access tokens"
