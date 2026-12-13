@@ -115,10 +115,6 @@ final class Home extends Screen {
     View fab() {
         LinearLayout b = btn("Lưu tất cả", "save", FILL, () -> More.save(this));
         b.setMinimumHeight(dp(54));
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                dark ? new int[]{0xffff8db8, 0xffe3518d} : new int[]{0xffee6aa0, 0xffd63f7c});
-        g.setCornerRadius(dp(99));
-        b.setBackground(press(g));
         b.setTag("wide");
         return b;
     }
@@ -132,11 +128,7 @@ final class Home extends Screen {
     void hero(LinearLayout box, JSONObject s) {
         boolean maint = s.optBoolean("maintenance");
         android.widget.FrameLayout h = new android.widget.FrameLayout(a);
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                dark ? new int[]{0xff3a2133, 0xff2d2239, 0xff232842} : new int[]{0xfffde3ef, 0xfff8e9f6, 0xffe9eafc});
-        g.setCornerRadius(dp(22));
-        g.setStroke(Math.max(1, dp(1)), LINE);
-        h.setBackground(g);
+        h.setBackground(heroBg(22));
         h.setClipToOutline(true);
         lift(h);
         h.addView(new Orb(a), new android.widget.FrameLayout.LayoutParams(dp(132), dp(132), Gravity.TOP | Gravity.END));
@@ -192,7 +184,7 @@ final class Home extends Screen {
             float w = getWidth(), cx = w * 0.56f, cy = w * 0.48f, d = w / 132f;
             p.setStyle(android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(1.4f * d);
-            p.setColor(dark ? 0x66ff77a9 : 0x66d63f7c);
+            p.setColor((PRI & 0x00ffffff) | 0x66000000);
             c.save();
             c.rotate(-16, cx, cy);
             c.drawOval(cx - 70 * d, cy - 26 * d, cx + 70 * d, cy + 26 * d, p);
@@ -212,7 +204,7 @@ final class Home extends Screen {
             c.drawPath(star(cx - 7 * d, cy - 2 * d, 6 * d), p);
             c.drawPath(star(cx + 8 * d, cy - 2 * d, 6 * d), p);
             c.drawPath(star(cx + 0.5f * d, cy + 11 * d, 6 * d), p);
-            p.setColor(dark ? 0xffff77a9 : 0xffd63f7c);
+            p.setColor(PRI);
             c.drawPath(star(cx - 46 * d, cy - 36 * d, 6 * d), p);
             c.drawPath(star(cx + 50 * d, cy + 38 * d, 4.5f * d), p);
             p.setColor(0xff7fb2ff);

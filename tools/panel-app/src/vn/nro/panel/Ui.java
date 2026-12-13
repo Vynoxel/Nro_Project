@@ -44,6 +44,9 @@ final class Ui {
     static float den;
     static boolean dark;
     static int BG, S1, S2, S3, ON, SUB, PRI, ONPRI, PRIC, ONPRIC, OK, OKC, BAD, BADC, WARN, WARNC, LINE;
+    static int BG2, PRI2; // cuối nền chuyển màu, cuối nút chuyển màu
+    static int[] HERO; // nền khung đầu trang (3 màu chéo)
+    static String theme = "pink"; // "pink" hồng | "nro" cam ngọc rồng, chọn ở Thêm / Ứng dụng / Chủ đề màu
     static android.widget.FrameLayout host; // chỗ hiện thanh thông báo (snackbar), do MainActivity đặt
     static final int W = ViewGroup.LayoutParams.MATCH_PARENT, H = ViewGroup.LayoutParams.WRAP_CONTENT;
     static final int FILL = 0, TONAL = 1, OUT = 2, DANGER = 3;
@@ -54,16 +57,76 @@ final class Ui {
         a = act;
         den = act.getResources().getDisplayMetrics().density;
         dark = (act.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        // tông hồng sáng (theo kiểu app March7th Assistant): nền hồng nhạt, thẻ trắng, màu nhấn hồng; tối: tím than + hồng
-        if (dark) {
-            BG = 0xff16111a; S1 = 0xff211a25; S2 = 0xff2a2030; S3 = 0xff36293d; ON = 0xfff6eef4; SUB = 0xffb4a2b0;
-            PRI = 0xffff7aa9; ONPRI = 0xff2b0a19; PRIC = 0xff3f2234; ONPRIC = 0xffffb6d0;
-            OK = 0xff5fd6a0; OKC = 0xff123026; BAD = 0xffff7b8e; BADC = 0xff3d161d; WARN = 0xfffbbf24; WARNC = 0xff362708; LINE = 0xff30253a;
-        } else {
-            BG = 0xfffdf2f6; S1 = 0xffffffff; S2 = 0xfffbeef4; S3 = 0xfff4e0ea; ON = 0xff2b2029; SUB = 0xff7b6a75;
-            PRI = 0xffd63f7c; ONPRI = 0xffffffff; PRIC = 0xfffbe2ed; ONPRIC = 0xffb02a63;
-            OK = 0xff1d9a62; OKC = 0xffe3f6ec; BAD = 0xffd2394f; BADC = 0xfffdecee; WARN = 0xffc27400; WARNC = 0xfffdf3e2; LINE = 0xfff2e2ea;
+        theme = act.getSharedPreferences("panel", Activity.MODE_PRIVATE).getString("theme", "pink");
+        OK = dark ? 0xff5fd6a0 : 0xff1d9a62; OKC = dark ? 0xff123026 : 0xffe3f6ec;
+        BAD = dark ? 0xffff7b8e : 0xffd2394f; BADC = dark ? 0xff3d161d : 0xfffdecee;
+        WARN = dark ? 0xfffbbf24 : 0xffc27400; WARNC = dark ? 0xff362708 : 0xfffdf3e2;
+        if ("nro".equals(theme)) { // cam vàng ngọc rồng
+            if (dark) {
+                BG = 0xff15110d; BG2 = 0xff100d0a; S1 = 0xff1f1a14; S2 = 0xff29221a; S3 = 0xff352c21; ON = 0xfff7efe6; SUB = 0xffb3a593;
+                PRI = 0xffffa043; PRI2 = 0xfff97316; ONPRI = 0xff2a1503; PRIC = 0xff3d2811; ONPRIC = 0xffffc98a; LINE = 0xff332a20;
+                HERO = new int[]{0xff3b2712, 0xff2f2216, 0xff1f2633};
+            } else {
+                BG = 0xfffdf6ee; BG2 = 0xfff8f1ea; S1 = 0xffffffff; S2 = 0xfffcf1e4; S3 = 0xfff3e2cd; ON = 0xff2a1f16; SUB = 0xff7c6a59;
+                PRI = 0xffea6a0c; PRI2 = 0xfff59e0b; ONPRI = 0xffffffff; PRIC = 0xffffecd7; ONPRIC = 0xffa8460a; LINE = 0xfff1e3d3;
+                HERO = new int[]{0xffffe6c7, 0xfffff2df, 0xffe8eefc};
+            }
+        } else { // hồng
+            if (dark) {
+                BG = 0xff17111b; BG2 = 0xff121019; S1 = 0xff211a25; S2 = 0xff2a2030; S3 = 0xff36293d; ON = 0xfff6eef4; SUB = 0xffb4a2b0;
+                PRI = 0xffff7aa9; PRI2 = 0xffe3518d; ONPRI = 0xff2b0a19; PRIC = 0xff3f2234; ONPRIC = 0xffffb6d0; LINE = 0xff30253a;
+                HERO = new int[]{0xff3a2133, 0xff2d2239, 0xff232842};
+            } else {
+                BG = 0xfffdf1f6; BG2 = 0xfff3f1fc; S1 = 0xffffffff; S2 = 0xfffbeef4; S3 = 0xfff4e0ea; ON = 0xff2b2029; SUB = 0xff7b6a75;
+                PRI = 0xffd63f7c; PRI2 = 0xffee6aa0; ONPRI = 0xffffffff; PRIC = 0xfffbe2ed; ONPRIC = 0xffb02a63; LINE = 0xfff2e2ea;
+                HERO = new int[]{0xfffde3ef, 0xfff8e9f6, 0xffe9eafc};
+            }
         }
+    }
+
+    /** Nút / thanh chuyển màu theo chủ đề. */
+    static GradientDrawable grad(float r) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{PRI2, PRI});
+        g.setCornerRadius(dp(r));
+        return g;
+    }
+
+    /** Nền chuyển màu chéo của khung đầu trang. */
+    static GradientDrawable heroBg(float r) {
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, HERO);
+        g.setCornerRadius(dp(r));
+        g.setStroke(Math.max(1, dp(1)), LINE);
+        return g;
+    }
+
+    /** Khung đầu trang của mỗi mục: tiêu đề, mô tả, biểu tượng lớn trong vòng tròn mờ ở góc phải. */
+    static FrameLayout banner(String title, String desc, String icon) {
+        FrameLayout h = new FrameLayout(a);
+        h.setBackground(heroBg(22));
+        h.setClipToOutline(true);
+        lift(h);
+        View ring = new View(a);
+        GradientDrawable rg = shape(0, 99);
+        rg.setStroke(dp(1.5f), (PRI & 0x00ffffff) | 0x40000000);
+        ring.setBackground(rg);
+        FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams(dp(120), dp(120), Gravity.END | Gravity.CENTER_VERTICAL);
+        rl.rightMargin = -dp(18);
+        h.addView(ring, rl);
+        FrameLayout orb = new FrameLayout(a);
+        orb.setBackground(shape(S1, 99));
+        orb.setElevation(dp(2));
+        orb.addView(ic(icon, PRI, 34), new FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER));
+        FrameLayout.LayoutParams ol = new FrameLayout.LayoutParams(dp(72), dp(72), Gravity.END | Gravity.CENTER_VERTICAL);
+        ol.rightMargin = dp(18);
+        h.addView(orb, ol);
+        LinearLayout t = col();
+        t.setPadding(dp(18), dp(16), dp(108), dp(18));
+        t.addView(text(title, 21, ON, true));
+        if (desc != null) {
+            add(t, text(desc, 13.5f, SUB, false), 4);
+        }
+        h.addView(t, new FrameLayout.LayoutParams(W, H));
+        return h;
     }
 
     static int dp(float v) {
@@ -130,16 +193,14 @@ final class Ui {
     /** Nền bề mặt: bo 16, viền mảnh. */
     static GradientDrawable surface(int color, float r) {
         GradientDrawable g = shape(color, r);
-        if (dark) {
-            g.setStroke(Math.max(1, dp(1)), LINE);
-        }
+        g.setStroke(Math.max(1, dp(dark ? 1 : 0.8f)), LINE);
         return g;
     }
 
     static LinearLayout card() {
         LinearLayout c = col();
-        c.setBackground(surface(S1, 18));
-        c.setPadding(dp(16), dp(12), dp(16), dp(12));
+        c.setBackground(surface(S1, 20));
+        c.setPadding(dp(16), dp(14), dp(16), dp(14));
         lift(c);
         return c;
     }
@@ -147,14 +208,14 @@ final class Ui {
     /** Bóng đổ mềm cho thẻ ở giao diện sáng (giao diện tối dùng viền). */
     static void lift(View v) {
         if (!dark) {
-            v.setElevation(dp(1.5f));
+            v.setElevation(dp(1f));
         }
     }
 
     /** Danh sách bo góc, có vạch ngăn giữa các dòng. */
     static LinearLayout list(int bg) {
         LinearLayout l = col();
-        l.setBackground(bg == S1 ? surface(S1, 18) : shape(bg, 14));
+        l.setBackground(bg == S1 ? surface(S1, 20) : shape(bg, 16));
         l.setClipToOutline(true);
         if (bg == S1) {
             lift(l);
@@ -162,7 +223,7 @@ final class Ui {
         GradientDrawable div = new GradientDrawable();
         div.setColor(LINE);
         div.setSize(1, Math.max(1, dp(0.7f)));
-        l.setDividerDrawable(div);
+        l.setDividerDrawable(new android.graphics.drawable.InsetDrawable(div, dp(16), 0, dp(16), 0)); // vạch ngăn thụt hai đầu
         l.setShowDividers(LinearLayout.SHOW_DIVIDER_MIDDLE);
         return l;
     }
@@ -182,9 +243,9 @@ final class Ui {
     /** Ô icon màu ở đầu dòng. */
     static FrameLayout lead(String icon, int bg, int fg) {
         FrameLayout f = new FrameLayout(a);
-        f.setBackground(shape(bg, 10));
-        f.addView(ic(icon, fg, 20), new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
-        f.setLayoutParams(new LinearLayout.LayoutParams(dp(38), dp(38)));
+        f.setBackground(shape(bg, 13));
+        f.addView(ic(icon, fg, 21), new FrameLayout.LayoutParams(dp(21), dp(21), Gravity.CENTER));
+        f.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(42)));
         return f;
     }
 
@@ -193,8 +254,7 @@ final class Ui {
     static final int[][] TINT_L = {{0xffffeddc, 0xffc2530a}, {0xffe3efff, 0xff1d5fc2}, {0xffdff6ea, 0xff13804a}, {0xffefe8ff, 0xff6d3fd1}, {0xffffe6f2, 0xffbe2a74}, {0xffdcf6f8, 0xff0e7a86}};
 
     static FrameLayout lead(String icon) {
-        int[] c = (dark ? TINT_D : TINT_L)[(icon == null ? 0 : icon.hashCode() & 0x7fffffff) % 6];
-        return lead(icon, c[0], c[1]);
+        return lead(icon, PRIC, dark ? ONPRIC : PRI);
     }
 
     /** Ảnh vật phẩm / avatar trong ô vuông bo góc; iconId < 0 thì hiện icon dự phòng. */
@@ -216,8 +276,8 @@ final class Ui {
     /** Một dòng danh sách: đầu dòng, tiêu đề, dòng phụ, phần bên phải. */
     static LinearLayout li(View lead, CharSequence title, CharSequence sub, View right, final Runnable click) {
         LinearLayout r = row();
-        r.setMinimumHeight(dp(60));
-        r.setPadding(dp(14), dp(9), dp(14), dp(9));
+        r.setMinimumHeight(dp(66));
+        r.setPadding(dp(16), dp(11), dp(14), dp(11));
         if (lead != null) {
             r.addView(lead);
         }
@@ -257,8 +317,8 @@ final class Ui {
         int bg = kind == 1 ? OKC : kind == 2 ? BADC : kind == 3 ? PRIC : kind == 4 ? WARNC : S2;
         int fg = kind == 1 ? OK : kind == 2 ? BAD : kind == 3 ? ONPRIC : kind == 4 ? WARN : SUB;
         TextView t = text(s, 11.5f, fg, true);
-        t.setBackground(shape(bg, 6));
-        t.setPadding(dp(7), dp(2), dp(8), dp(3));
+        t.setBackground(shape(bg, 99));
+        t.setPadding(dp(9), dp(3), dp(10), dp(4));
         t.setSingleLine();
         if (kind == 1 || kind == 2 || kind == 4) {
             GradientDrawable d = shape(fg, 99);
@@ -324,14 +384,9 @@ final class Ui {
     }
 
     static TextView sec(ViewGroup p, String s) {
-        TextView t = text(s, 15.5f, ON, true);
-        GradientDrawable bar = shape(PRI, 99);
-        bar.setSize(dp(4), dp(15));
-        t.setCompoundDrawablesWithIntrinsicBounds(bar, null, null, null);
-        t.setCompoundDrawablePadding(dp(8));
-        t.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = text(s, 17, ON, true);
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(W, H);
-        l.setMargins(dp(2), dp(26), dp(4), dp(10));
+        l.setMargins(dp(4), dp(26), dp(4), dp(10));
         p.addView(t, l);
         return t;
     }
@@ -340,7 +395,7 @@ final class Ui {
     static LinearLayout warnBox(String title, String msg) {
         LinearLayout r = row();
         r.setGravity(Gravity.TOP);
-        r.setBackground(shape(WARNC, 16));
+        r.setBackground(shape(WARNC, 18));
         r.setPadding(dp(14), dp(12), dp(14), dp(12));
         r.addView(ic("shield", WARN, 20));
         LinearLayout t = col();
@@ -355,7 +410,12 @@ final class Ui {
     static TextView empty(String s) {
         TextView t = text(s, 14, SUB, false);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(dp(16), dp(26), dp(16), dp(26));
+        t.setPadding(dp(16), dp(24), dp(16), dp(26));
+        Drawable d = a.getResources().getDrawable(res("box")).mutate();
+        d.setTint((SUB & 0x00ffffff) | 0x80000000);
+        d.setBounds(0, 0, dp(34), dp(34));
+        t.setCompoundDrawables(null, d, null, null);
+        t.setCompoundDrawablePadding(dp(8));
         return t;
     }
 
@@ -391,7 +451,7 @@ final class Ui {
         m.setClipToOutline(true);
         pct = Math.max(0, Math.min(100, pct));
         View f = new View(a);
-        f.setBackground(shape(color, 99));
+        f.setBackground(color == PRI ? grad(99) : shape(color, 99));
         m.addView(f, lp(0, W, pct));
         m.addView(new View(a), lp(0, W, 100 - pct));
         m.setLayoutParams(new LinearLayout.LayoutParams(W, dp(8)));
@@ -410,10 +470,11 @@ final class Ui {
         }
         LinearLayout b = row();
         b.setGravity(Gravity.CENTER);
-        b.setMinimumHeight(dp(48));
-        b.setPadding(dp(16), 0, dp(16), 0);
-        GradientDrawable g = shape(bg, 12);
+        b.setMinimumHeight(dp(50));
+        b.setPadding(dp(18), 0, dp(18), 0);
+        GradientDrawable g = style == FILL ? grad(99) : shape(bg, 99);
         if (style == OUT) {
+            g.setColor(S1);
             g.setStroke(dp(1), LINE);
         }
         b.setBackground(press(g));
@@ -458,7 +519,7 @@ final class Ui {
         e.setMinHeight(dp(48));
         e.setPadding(dp(14), dp(8), dp(14), dp(8));
         e.setTextSize(15);
-        GradientDrawable n = shape(S1, 12), f = shape(S1, 12);
+        GradientDrawable n = shape(S1, 14), f = shape(S1, 14);
         n.setStroke(dp(1), LINE);
         f.setStroke(dp(1.5f), PRI);
         StateListDrawable s = new StateListDrawable();
@@ -517,9 +578,9 @@ final class Ui {
     /** Ô tìm kiếm dạng viên thuốc; bấm tìm trên bàn phím thì chạy onEnter. */
     static EditText search(ViewGroup p, String hint, final Runnable onEnter) {
         LinearLayout r = row();
-        r.setBackground(surface(S1, 12));
-        r.setPadding(dp(14), 0, dp(8), 0);
-        r.addView(ic("search", SUB, 18));
+        r.setBackground(surface(S1, 99));
+        r.setPadding(dp(16), 0, dp(10), 0);
+        r.addView(ic("search", SUB, 19));
         final EditText e = new EditText(a);
         e.setHint(hint);
         e.setSingleLine();
@@ -577,8 +638,8 @@ final class Ui {
             TextView c = text(it[1], 13.5f, SUB, true);
             c.setTag(it[0]);
             c.setGravity(Gravity.CENTER);
-            c.setMinHeight(dp(34));
-            c.setPadding(dp(13), 0, dp(13), 0);
+            c.setMinHeight(dp(36));
+            c.setPadding(dp(16), 0, dp(16), 0);
             LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(H, H);
             l.rightMargin = dp(8);
             r.addView(c, l);
@@ -598,10 +659,12 @@ final class Ui {
         for (int i = 0; i < r.getChildCount(); i++) {
             TextView c = (TextView) r.getChildAt(i);
             boolean on = k.equals(c.getTag());
-            GradientDrawable g = shape(on ? PRIC : S1, 10);
-            g.setStroke(Math.max(1, dp(1)), on ? PRI : LINE);
+            GradientDrawable g = on ? grad(99) : shape(S1, 99);
+            if (!on) {
+                g.setStroke(Math.max(1, dp(1)), LINE);
+            }
             c.setBackground(press(g));
-            c.setTextColor(on ? (dark ? ONPRIC : PRI) : SUB);
+            c.setTextColor(on ? ONPRI : SUB);
         }
     }
 
@@ -627,11 +690,14 @@ final class Ui {
     static LinearLayout tile(String icon, String label, boolean warn, final Runnable click) {
         LinearLayout t = col();
         t.setGravity(Gravity.CENTER);
-        t.setPadding(dp(6), dp(12), dp(6), dp(10));
-        t.setMinimumHeight(dp(88));
-        t.setBackground(press(surface(S1, 18)));
+        t.setPadding(dp(6), dp(14), dp(6), dp(12));
+        t.setMinimumHeight(dp(96));
+        t.setBackground(press(surface(S1, 20)));
         lift(t);
-        t.addView(warn ? lead(icon, BADC, BAD) : lead(icon));
+        FrameLayout lc = warn ? lead(icon, BADC, BAD) : lead(icon);
+        lc.setBackground(shape(warn ? BADC : PRIC, 99));
+        lc.setLayoutParams(new LinearLayout.LayoutParams(dp(46), dp(46)));
+        t.addView(lc);
         TextView l = text(label, 12.5f, ON, true);
         l.setGravity(Gravity.CENTER);
         l.setMaxLines(2);
@@ -652,7 +718,7 @@ final class Ui {
         LinearLayout box = col();
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(S1);
-        float r = dp(20);
+        float r = dp(26);
         bg.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
         box.setBackground(bg);
         box.setPadding(dp(20), dp(10), dp(20), dp(20));

@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
 
     LinearLayout page() {
         LinearLayout box = col();
-        box.setBackgroundColor(BG);
+        box.setBackground(pageBg());
         box.setFitsSystemWindows(true);
         box.setPadding(dp(20), dp(24), dp(20), dp(24));
         Ui.host = null;
@@ -418,35 +418,43 @@ public class MainActivity extends Activity {
         inShell = true;
 
         LinearLayout root = col();
-        root.setBackgroundColor(BG);
+        root.setBackground(pageBg());
         root.setFitsSystemWindows(true);
 
         LinearLayout bar = row();
-        bar.setMinimumHeight(dp(64));
-        bar.setPadding(dp(4), 0, dp(4), 0);
+        bar.setMinimumHeight(dp(68));
+        bar.setPadding(dp(12), dp(4), dp(12), 0);
         if (s.back) {
             bar.addView(iconBtn("back", "Quay lại", this::onBackPressed));
+        } else { // tab chính: logo app trước tiêu đề
+            View lg = logo();
+            lg.setLayoutParams(new LinearLayout.LayoutParams(dp(34), dp(34)));
+            bar.addView(lg);
         }
         LinearLayout tt = col();
-        tt.addView(line(s.title, s.back ? 19 : 22, ON, true));
+        tt.addView(line(s.title, s.back ? 19 : 23, ON, true));
         String sub = s.sub();
         if (sub != null) {
             tt.addView(line(sub, 12.5f, SUB, false));
         }
         LinearLayout.LayoutParams tl = lp(0, H, 1);
-        tl.leftMargin = dp(s.back ? 4 : 16);
+        tl.leftMargin = dp(12);
         bar.addView(tt, tl);
         s.actions(bar);
         bar.addView(iconBtn("refresh", "Tải lại", this::reload));
         root.addView(bar);
-        root.addView(hair());
 
         FrameLayout body = new FrameLayout(this);
-        LinearLayout m = col();
-        m.setPadding(dp(16), dp(8), dp(16), dp(96));
+        LinearLayout pg = col(), m = col(); // pg: khung đầu trang + nội dung màn (màn có thể xoá hết m để vẽ lại)
+        pg.setPadding(dp(16), dp(8), dp(16), dp(96));
+        String[] bn = BANNER.get(s.tab);
+        if (!s.back && bn != null) { // khung đầu trang của tab chính (Trang chủ có khung riêng)
+            add(pg, banner(bn[1], bn[2], bn[0]), 4);
+        }
+        pg.addView(m);
         ScrollView sv = new ScrollView(this);
         sv.setClipToPadding(false);
-        sv.addView(m);
+        sv.addView(pg);
         body.addView(sv);
         View fab = s.fab();
         if (fab != null) {
@@ -457,14 +465,13 @@ public class MainActivity extends Activity {
             body.addView(fab, fl);
         }
         root.addView(body, lp(W, 0, 1));
-        root.addView(hair());
         root.addView(nav(s.tab));
         setContentView(root);
         Ui.host = body;
         s.build(m);
-        m.setAlpha(0f);
-        m.setTranslationY(dp(10));
-        m.animate().alpha(1f).translationY(0).setDuration(200).start(); // chuyển màn nhẹ nhàng
+        pg.setAlpha(0f);
+        pg.setTranslationY(dp(10));
+        pg.animate().alpha(1f).translationY(0).setDuration(200).start(); // chuyển màn nhẹ nhàng
     }
 
     /** Vạch mảnh ngăn cách. */
@@ -475,20 +482,43 @@ public class MainActivity extends Activity {
         return v;
     }
 
+    /** Mô tả + biểu tượng khung đầu trang các tab chính. */
+    static final java.util.HashMap<String, String[]> BANNER = new java.util.HashMap<String, String[]>();
+
+    static {
+        BANNER.put("players", new String[]{"users", "Danh bạ nhân vật", "Tìm, lọc và chỉnh sửa nhân vật, gửi đồ, cộng tiền."});
+        BANNER.put("bosses", new String[]{"boss", "Boss trên các bản đồ", "Đang có mặt, đang nghỉ, gọi boss mới."});
+        BANNER.put("events", new String[]{"event", "Lịch sự kiện", "Bật, tắt, hẹn giờ sự kiện và chốt top."});
+        BANNER.put("more", new String[]{"tool", "Hộp công cụ", "Mọi công cụ quản trị, chia theo nhóm."});
+    }
+
+    /** Nền trang chuyển màu nhẹ từ trên xuống. */
+    static android.graphics.drawable.GradientDrawable pageBg() {
+        return new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{BG, BG2});
+    }
+
     View iconBtn(String icon, String label, final Runnable r) {
         FrameLayout f = new FrameLayout(this);
         f.setContentDescription(label);
-        f.setBackground(press(shape(0, 99)));
-        f.addView(ic(icon, ON, 24), new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
-        f.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
+        f.setBackground(press(surface(S1, 99)));
+        f.addView(ic(icon, ON, 21), new FrameLayout.LayoutParams(dp(21), dp(21), Gravity.CENTER));
+        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(dp(42), dp(42));
+        fl.leftMargin = dp(6);
+        f.setLayoutParams(fl);
         f.setOnClickListener(v -> r.run());
         return f;
     }
 
     View nav(String on) {
         LinearLayout n = row();
-        n.setBackgroundColor(S1);
-        n.setPadding(0, dp(8), 0, dp(10));
+        android.graphics.drawable.GradientDrawable nb = new android.graphics.drawable.GradientDrawable();
+        nb.setColor(S1);
+        float r = dp(24);
+        nb.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        nb.setStroke(Math.max(1, dp(0.8f)), LINE);
+        n.setBackground(nb);
+        n.setElevation(dp(6));
+        n.setPadding(0, dp(10), 0, dp(10));
         for (final String[] t : TABS) {
             boolean sel = t[0].equals(on);
             LinearLayout it = col();
@@ -509,9 +539,8 @@ public class MainActivity extends Activity {
 
     /** Nút nổi (FAB) có chữ. */
     static View fab(String icon, String label, Runnable r) {
-        LinearLayout b = btn(label, icon, TONAL, r);
-        b.setMinimumHeight(dp(56));
-        b.setBackground(press(shape(PRIC, 18)));
+        LinearLayout b = btn(label, icon, FILL, r);
+        b.setMinimumHeight(dp(54));
         return b;
     }
 

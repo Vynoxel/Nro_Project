@@ -25,6 +25,28 @@ final class More extends Screen {
         super("more", "Thêm", false);
     }
 
+    /** Chọn chủ đề màu: lưu vào máy rồi dựng lại app. */
+    void pickTheme() {
+        LinearLayout b = list(S2);
+        final android.app.Dialog[] dg = new android.app.Dialog[1];
+        String[][] th = {{"pink", "Hồng", "Hồng phấn, tím nhạt", "ffd63f7c"}, {"nro", "Cam ngọc rồng", "Cam vàng như ngọc rồng", "ffea6a0c"}};
+        for (final String[] t : th) {
+            android.widget.FrameLayout sw = new android.widget.FrameLayout(a);
+            android.graphics.drawable.GradientDrawable g = shape((int) Long.parseLong(t[3], 16), 99);
+            g.setStroke(dp(3), S1);
+            sw.setBackground(g);
+            sw.setLayoutParams(new LinearLayout.LayoutParams(dp(36), dp(36)));
+            b.addView(li(sw, t[1], t[2], t[0].equals(theme) ? ic("check", PRI, 22) : null, () -> {
+                dg[0].dismiss();
+                if (!t[0].equals(theme)) {
+                    a.prefs.edit().putString("theme", t[0]).apply();
+                    a.recreate();
+                }
+            }));
+        }
+        dg[0] = sheet("Chủ đề màu", b, false);
+    }
+
     @Override
     void build(LinearLayout m) {
         sec(m, "Người chơi & bot");
@@ -88,6 +110,7 @@ final class More extends Screen {
         sec(m, "Ứng dụng");
         LinearLayout u = list(S1);
         u.addView(li(lead("down"), "Cập nhật ứng dụng", "Phiên bản " + MainActivity.version(a) + " · lấy bản mới từ máy chủ", chev(), () -> Update.check(a, true)));
+        u.addView(li(lead("star"), "Chủ đề màu", "pink".equals(theme) ? "Hồng" : "Cam ngọc rồng", chev(), this::pickTheme));
         u.addView(li(lead("swap"), "Đổi máy chủ", MainActivity.host(), chev(), () -> a.showSetup(null)));
         u.addView(li(lead("logout", BADC, BAD), "Đăng xuất", null, null, () -> confirm("Đăng xuất?", "Bạn sẽ cần đăng nhập lại.", "Đăng xuất", true, a::logout)));
         m.addView(u);
@@ -458,8 +481,14 @@ final class More extends Screen {
                 }
             }
             out.setText(sb.length() == 0 ? "Chưa có dòng nào" : sb);
-            final ScrollView sv = (ScrollView) out.getParent().getParent();
-            sv.post(() -> sv.fullScroll(View.FOCUS_DOWN));
+            android.view.ViewParent vp = out.getParent();
+            while (vp != null && !(vp instanceof ScrollView)) { // khung cuộn của màn (nằm ngoài vài lớp bọc)
+                vp = vp.getParent();
+            }
+            if (vp != null) {
+                final ScrollView sv = (ScrollView) vp;
+                sv.post(() -> sv.fullScroll(View.FOCUS_DOWN));
+            }
         }
     }
 
