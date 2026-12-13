@@ -65,6 +65,7 @@ var (
 	logF      *os.File
 	viaWorker bool   // tải qua Worker (không token, repo + nhánh mặc định)
 	ref       string // mã commit của danh sách file khi tải qua Worker
+	baseDir   string
 )
 
 func logf(format string, a ...any) {
@@ -540,6 +541,7 @@ func main() {
 		*exclude = ask(in, "Bỏ qua (cách nhau dấu phẩy)", *exclude)
 	}
 	base, _ := filepath.Abs(*outDir)
+	baseDir = base
 	if err := os.MkdirAll(base, 0o755); err != nil {
 		fmt.Println("Không tạo được thư mục:", err)
 		pause()
@@ -561,6 +563,9 @@ func main() {
 	}
 	var files, drop []entry
 	for _, e := range all {
+		if viaWorker && e.Path == "VERSION" { // bộ tải tự ghi mã commit vào VERSION khi xong (giống cap_nhat.bat)
+			continue
+		}
 		if matches(e.Path, excl) {
 			drop = append(drop, e)
 		} else {
@@ -731,6 +736,9 @@ func finish(n int, failed []string, err error, start time.Time) {
 		logf("%d file lỗi, chạy lại tool để tải tiếp phần còn thiếu", len(failed))
 	}
 	logf("Xong: tải %d file trong %s", n, time.Since(start).Round(time.Second))
+	if viaWorker && err == nil && len(failed) == 0 && len(ref) >= 9 {
+		_ = os.WriteFile(filepath.Join(baseDir, "VERSION"), []byte(ref[:9]+"\n"), 0o644)
+	}
 	if logF != nil {
 		logF.Close()
 	}
