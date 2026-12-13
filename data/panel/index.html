@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NRO • Trung tâm quản trị</title>
-<meta name="theme-color" content="#0d1119">
+<meta name="theme-color" content="#fbeef4">
 <style>
 :root{--bg:#0f1420;--panel:#171e2e;--panel2:#1e2739;--line:#2a3550;--text:#e6ebf5;--mute:#93a0bb;--acc:#f5a524;--acc2:#3b82f6;--ok:#22c55e;--bad:#ef4444;--r:10px}
 :root[data-theme="light"]{--bg:#f3f5f9;--panel:#fff;--panel2:#f7f8fb;--line:#dde3ee;--text:#18202f;--mute:#5d6b85}
@@ -271,7 +271,101 @@ body{background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--acc2) 
 .be>.box{scroll-margin-top:118px}
 }
 </style>
-<style>.nro-art{width:1.45em;height:1.45em;vertical-align:middle;object-fit:contain;flex:none}#nav a i,#tabbar a i{display:inline-flex;align-items:center;justify-content:center}#nav a i .nro-art,#tabbar a i .nro-art{width:26px;height:26px;max-width:none}#nav a i:has(.nro-art){min-width:26px}</style></head>
+<style>.nro-art{width:1.45em;height:1.45em;vertical-align:middle;object-fit:contain;flex:none}#nav a i,#tabbar a i{display:inline-flex;align-items:center;justify-content:center}#nav a i .nro-art,#tabbar a i .nro-art{width:26px;height:26px;max-width:none}#nav a i:has(.nro-art){min-width:26px}</style>
+<style id="m7">/* ===== Giao diện "hồng sáng": nền chuyển hồng → tím nhạt, thẻ trắng bo tròn, màu nhấn hồng (đặt cuối để đè các lớp cũ) ===== */
+:root,:root[data-theme="light"]{--bg:#fbf3f7;--panel:#fff;--panel2:#fdf4f8;--line:#f1dfe8;--text:#2b2029;--mute:#7b6a75;--acc:#d63f7c;--acc2:#6f7fe8;--ok:#1d9a62;--bad:#d2394f;--r:16px;--grad:linear-gradient(135deg,#ee6aa0,#d63f7c);--shadow:0 6px 24px #b9467d12;--m7-soft:#fbe3ee;--m7-hero:linear-gradient(120deg,#fde3ef 0%,#f8e9f6 55%,#e9eafc 100%);--m7-page:linear-gradient(160deg,#fdf0f6 0%,#f7f1fb 55%,#eef1fd 100%)}
+:root[data-theme="dark"]{--bg:#18131d;--panel:#211a27;--panel2:#291f30;--line:#3a2d43;--text:#f5edf3;--mute:#b8a5b3;--acc:#ff77a9;--acc2:#9aa6ff;--ok:#5fd6a0;--bad:#ff7b8e;--grad:linear-gradient(135deg,#ff8db8,#e3518d);--shadow:0 8px 28px #00000040;--m7-soft:#3b2333;--m7-hero:linear-gradient(120deg,#3a2133 0%,#2d2239 55%,#232842 100%);--m7-page:linear-gradient(160deg,#1c141f 0%,#19151f 55%,#151824 100%)}
+html body{background:var(--m7-page) fixed;color:var(--text);font-family:Inter,"Segoe UI",system-ui,sans-serif}
+html #app{background:transparent}
+html main{background:transparent}
+/* thanh bên */
+html nav#nav{background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(14px);border-right:1px solid var(--line)}
+html nav h1.m7-id{display:flex;align-items:center;gap:11px;margin:16px 0 12px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow);color:var(--text);font-size:14px;letter-spacing:0;text-transform:none}
+html nav h1.m7-id b{display:block;font-size:14px;font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+html nav h1.m7-id small{display:block;font-size:11px;font-weight:450;color:var(--mute);letter-spacing:0;text-transform:none;opacity:1;margin:2px 0 0}
+.m7-ava{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff;font-weight:700;font-size:15px}
+html nav .nav-search{display:flex;align-items:center;gap:8px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--mute);padding:9px 12px;white-space:nowrap}html nav .nav-search span{flex:1;text-align:left}html nav .nav-search kbd{font-family:inherit;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;background:var(--panel2)}
+html nav .g{color:var(--mute);font-size:10.5px;letter-spacing:.08em}
+html nav a{position:relative;border:1px solid transparent;border-radius:10px;color:var(--text);font-weight:500;background:transparent}
+html nav a:hover{background:color-mix(in srgb,var(--acc) 7%,transparent)}
+html nav a.on{background:color-mix(in srgb,var(--acc) 11%,var(--panel));color:var(--text);box-shadow:none;border-color:transparent}
+html nav a.on::before{content:"";position:absolute;left:-1px;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--acc)}
+html nav a.on::after{display:none}
+html nav .nav-signature{color:var(--mute)}
+/* thanh trên */
+html #top{background:color-mix(in srgb,var(--panel) 70%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+/* thẻ, ô, nút chung */
+html .card,html .box,html .stat,html section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+html button{border-radius:10px;border-color:var(--line);background:var(--panel)}
+html button:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+html button.p,html .p{background:var(--grad);border-color:transparent;color:#fff}
+html button.p:hover{filter:brightness(1.05);color:#fff}
+html input,html select,html textarea{border-radius:10px;border-color:var(--line);background:var(--panel)}
+html input:focus,html select:focus,html textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 35%,transparent);border-color:var(--acc)}
+html a{color:var(--acc)}html .m7-stat a,html .m7-head a{text-decoration:none}html .m7-stat a:hover,html .m7-head a:hover{text-decoration:underline}
+html .modal .box{border-radius:18px}
+html table th{color:var(--mute)}
+html .metric-track span{background:var(--grad)}
+/* thanh dưới điện thoại: 3 trang + Thêm, mục đang mở có nền viên thuốc */
+html #tabbar{background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+html #tabbar a{color:var(--mute);font-weight:500}
+html #tabbar a i{border-radius:14px;padding:3px 16px;transition:background .15s}
+html #tabbar a.on{color:var(--acc);background:none;box-shadow:none}
+html #tabbar a.on i{background:var(--m7-soft)}
+/* trang Tổng quan */
+.m7-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:26px 28px;border-radius:20px;background:var(--m7-hero);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:16px}
+.m7-hero-tx{position:relative;z-index:1;min-width:0;flex:1}
+.m7-hero h2{margin:12px 0 6px!important;font-size:30px!important;font-weight:700;letter-spacing:-.4px;line-height:1.2}
+.m7-hero p{margin:0 0 16px;color:var(--mute)}
+.m7-chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:var(--panel);color:var(--ok);font-size:13px;font-weight:600;box-shadow:var(--shadow)}
+.m7-chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.m7-chip.warn{color:#c27400}
+.m7-hero-btn{display:flex;flex-wrap:wrap;gap:10px}
+.m7-hero-btn button.p{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;font-weight:600}
+.m7-hero-btn .ui-icon{width:18px;height:18px}
+.m7-run{width:auto;min-width:170px;padding:10px 12px}
+.m7-art{flex:none;width:260px;height:180px;margin:-10px -8px -14px 0}
+.m7-art ellipse{fill:none;stroke:color-mix(in srgb,var(--acc) 40%,transparent);stroke-width:1.4}
+.m7-art ellipse.d{stroke-dasharray:4 6;stroke:color-mix(in srgb,var(--acc2) 45%,transparent)}
+.m7-art .ball{fill:url(#none);fill:#ffb43d;stroke:#f08a1c;stroke-width:2}
+.m7-art .shine{fill:#fff;opacity:.55}
+.m7-art .st{fill:#e2412f}
+.m7-art .dot{fill:#7fb2ff}
+.m7-art .spark{fill:var(--acc)}
+.m7-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.m7-stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.m7-stat-h{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13.5px}
+.m7-stat-h .ui-icon{width:17px;height:17px}
+.m7-stat-v{margin:10px 0 10px;display:flex;align-items:baseline;gap:6px}
+.m7-stat-v b{font-size:30px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.m7-stat-v span{color:var(--mute);font-size:14px}
+.m7-bar{height:6px;border-radius:6px;background:var(--m7-soft);overflow:hidden}
+.m7-bar span{display:block;height:100%;border-radius:6px;background:var(--grad)}
+.m7-stat-f{margin-top:10px;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m7-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.m7-col{display:grid;gap:16px;min-width:0}
+.m7-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.m7-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.m7-head h3{margin:0;font-size:16px;font-weight:650}
+.m7-head .mute{font-size:12.5px}
+.m7-head a{margin-left:auto;font-size:13px;text-decoration:none}
+.m7-row{display:grid;grid-template-columns:34px minmax(0,150px) minmax(0,1fr) auto 14px;align-items:center;gap:14px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left;color:var(--text);min-height:0}
+.m7-row:last-child{border-bottom:0}
+.m7-row:hover{background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.m7-tile{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--grad);color:#fff}
+.m7-tile .ui-icon{width:18px;height:18px}
+.m7-row b{font-weight:600;white-space:nowrap}
+.m7-desc{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m7-pill{padding:4px 26px;border-radius:999px;background:var(--m7-soft);color:var(--acc);font-size:12.5px;font-weight:600}
+.m7-chev{color:var(--mute);font-size:20px;line-height:1}
+.m7-note{margin:0;color:var(--mute);font-size:13px}
+.m7-go{display:grid;gap:8px}
+.m7-go a{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:10px;color:var(--text);text-decoration:none;font-weight:500;background:var(--panel)}
+.m7-go a:hover{border-color:var(--acc);color:var(--acc)}
+.m7-go .ui-icon{width:17px;height:17px}
+@media(max-width:1150px){.m7-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.m7-grid{grid-template-columns:1fr}.m7-art{width:200px}}
+@media(max-width:760px){.m7-hero{padding:18px;border-radius:18px}.m7-hero h2{font-size:23px!important}.m7-art{position:absolute;right:-56px;top:-34px;width:150px;opacity:.45}.m7-hero h2{padding-right:34px}.m7-stats{gap:10px}.m7-stat{padding:13px 14px}.m7-stat-v b{font-size:24px}.m7-row{grid-template-columns:34px minmax(0,1fr) auto 12px}.m7-desc{display:none}.m7-pill{padding:4px 14px}.m7-hero-btn button.p{flex:1;justify-content:center}.m7-run{flex:1}}
+</style></head>
 <body>
 <div id="login" hidden>
   <div class="login-story"><div class="login-brand"><span class="brand-orb"><span>★★★★</span></span>NRO <span class="mute">/ Admin</span></div><h1>Thế giới của bạn.<br><em>Trong tầm tay.</em></h1><p>Không gian quản trị dành cho máy chủ Ngọc Rồng. Theo dõi người chơi, vận hành bot và quản lý thế giới game tại một nơi.</p><small>NGỌC RỒNG ONLINE · SERVER MANAGEMENT</small></div>
@@ -358,17 +452,17 @@ function uiIcon(key){if(Object.prototype.hasOwnProperty.call(nroArtwork,key))ret
  const aliases={players:'users',accounts:'key',bots:'bot',notify:'bell',maint:'settings',logs:'file',audit:'file',config:'settings',tops:'trophy',clans:'shield',items:'box',boxes:'box',giftcode:'box',shop:'store',kygui:'box',badges:'trophy',radar:'file',fx:'bolt',looks:'bolt',admin:'shield',maps:'map',events:'event',evshop:'store',eventtops:'trophy',bosses:'bolt',bossedit:'bolt',bossrw:'trophy',drops:'box',combine:'bolt',kol:'trophy',vipseason:'trophy',mobs:'bolt',db:'database',health:'heart',napthe:'file',sql:'database'};
  return '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">'+(shapes[aliases[key]||key]||shapes.dash)+'</svg>'}
 
-function buildNav(){if(innerWidth<760)$('#nav').classList.add('hide');let h='<h1><span class="brand-orb"><span>★★★★</span></span><span>NRO<span style="color:var(--acc)">.</span> Admin<small>Control center</small></span></h1>',open=false;
-  h+=`<button class="nav-search" onclick="openPalette()">${uiIcon('search')} Tìm mục, người chơi, vật phẩm… <kbd>Ctrl K</kbd></button>`;
+function buildNav(){if(innerWidth<760)$('#nav').classList.add('hide');let h='<h1 class="m7-id"><span class="m7-ava">N</span><span><b id="navsrv">NRO Admin</b><small>Ngọc Rồng Online</small></span></h1>',open=false;
+  h+=`<button class="nav-search" onclick="openPalette()" title="Tìm mục, người chơi, vật phẩm">${uiIcon('search')}<span>Tìm kiếm</span><kbd>Ctrl K</kbd></button>`;
   const pins=getPins().filter(k=>PAGES.some(x=>x[0]===k));if(pins.length)h+=`<div class="g">★ Đã ghim</div><div class="tiles">${pins.map(k=>`<a href="#${k}" data-p="${k}"><i>${uiIcon(k)}</i>${pageName(k)}</a>`).join('')}</div>`;
   for(const p of HUBS){if(p[0]==='g'){if(open)h+='</div>';h+=`<div class="g">${p[1]}</div><div class="tiles">`;open=true}else{const k=p[1][0];h+=`<a href="#${k}" data-p="${k}" data-hub="${p[1].join(' ')}" title="${esc(p[1].map(pageName).join(', '))}"><i>${uiIcon(k)}</i>${p[0]}</a>`}}
   h+='</div><div class="g">Tài khoản</div><div class="tiles"><a href="#" onclick="toggleTheme();return false"><i>'+uiIcon('theme')+'</i>Đổi sáng / tối</a><a href="#" onclick="logout();return false"><i>'+uiIcon('logout')+'</i>Đăng xuất</a></div>';
   $('#nav').innerHTML=h+'<div class="nav-signature">NGỌC RỒNG ONLINE<br>chữ ký: Việt</div>';buildTabbar();
   document.querySelectorAll('#nav a[data-p]').forEach(a=>a.addEventListener('click',()=>{if(innerWidth<760)$('#nav').classList.add('hide')}));refreshTop();clearInterval(window._topT);window._topT=setInterval(refreshTop,15000)}
 /* thanh dưới cho điện thoại: 4 trang hay dùng + "Thêm" mở lưới tất cả trang */
-const TABS=[['dash','📊','Tổng quan'],['players','👤','Người chơi'],['items','🎒','Vật phẩm'],['events','🎉','Sự kiện']];
-function tabList(){const pins=getPins().filter(k=>PAGES.some(x=>x[0]===k)).slice(0,3);const def=TABS.filter(t=>!pins.includes(t[0]));return [...pins.map(k=>[k,'',pageName(k)]),...def].slice(0,3)}
-function buildTabbar(){$('#tabbar').innerHTML='<a href="#" onclick="openPalette();return false"><i>'+uiIcon('search')+'</i>Tìm</a>'+tabList().map(t=>`<a href="#${t[0]}" data-t="${t[0]}"><i>${uiIcon(t[0])}</i>${t[2]}</a>`).join('')+'<a href="#" id="more" onclick="$(\'#nav\').classList.toggle(\'hide\');markTab();return false"><i>'+uiIcon('menu')+'</i>Thêm</a>';
+const TABS=[['dash','📊','Trang chủ'],['players','👤','Người chơi'],['logs','🖥','Nhật ký']];
+function tabList(){const pins=getPins().filter(k=>k!=='dash'&&PAGES.some(x=>x[0]===k)).slice(0,2);const def=TABS.slice(1).filter(t=>!pins.includes(t[0]));return [TABS[0],...pins.map(k=>[k,'',pageName(k)]),...def].slice(0,3)}
+function buildTabbar(){$('#tabbar').innerHTML=tabList().map(t=>`<a href="#${t[0]}" data-t="${t[0]}"><i>${uiIcon(t[0])}</i>${t[2]}</a>`).join('')+'<a href="#" id="more" onclick="$(\'#nav\').classList.toggle(\'hide\');markTab();return false"><i>'+uiIcon('menu')+'</i>Thêm</a>';
   $('#tabbar').querySelectorAll('a[data-t]').forEach(a=>a.addEventListener('click',()=>$('#nav').classList.add('hide')));markTab()}
 function markTab(){const p=(location.hash||'#dash').slice(1),navOpen=!$('#nav').classList.contains('hide');
   document.querySelectorAll('#tabbar a').forEach(a=>a.classList.toggle('on',a.id==='more'?navOpen:!navOpen&&a.dataset.t===p));const mo=document.getElementById('more');if(mo&&!navOpen&&!tabList().some(t=>t[0]===p))mo.classList.add('on')}
@@ -377,7 +471,7 @@ const PAGE_DESC={notify:'Gửi thông báo toàn server và tặng quà cho ngư
 function decorateHead(p){const m=$('#main');const h=m&&m.firstElementChild;if(!h||h.tagName!=='H2')return;let g='';for(const x of PAGES){if(x[0]==='g')g=x[1];else if(x[0]===p)break}
   const d=document.createElement('div');d.className='people-heading';d.innerHTML=`<div><div class="eyebrow">${esc(g.toUpperCase())}</div><h2>${h.innerHTML}</h2>${PAGE_DESC[p]?`<p>${esc(PAGE_DESC[p])}</p>`:''}</div><span class="heading-icon">${uiIcon(p)}</span>`;h.replaceWith(d);addPinBtn(p)}
 function pageName(p){const x=PAGES.find(x=>x[0]===p);return x?x[1]:'Tổng quan'}
-async function refreshTop(){try{const [s,v]=await Promise.all([api('stats'),api('server')]);
+async function refreshTop(){try{const [s,v]=await Promise.all([api('stats'),api('server')]);const ns=document.getElementById('navsrv');if(ns){ns.textContent=s.server;ns.closest('.m7-id').querySelector('.m7-ava').textContent=(s.server||'N').trim().charAt(0).toUpperCase()}
   $('#top').innerHTML=`<button id="menu" aria-label="Mở menu" onclick="$('#nav').classList.toggle('hide')">${uiIcon('menu')}</button><div class="top-heading">Không gian quản trị <span>/</span> <b>${esc(s.server)}</b></div><span id="ptitle">${esc(pageName((location.hash||'#dash').slice(1)))}</span><span class="sp"></span><button class="qs-btn" onclick="openPalette()" title="Tìm nhanh mục, người chơi, vật phẩm (Ctrl+K)">🔍<span class="qs-label"> Tìm nhanh</span><kbd>Ctrl K</kbd></button><span class="pill"><span class="dot"></span>${fmt(s.online)} online</span><span class="pill top-event">${uiIcon('event')} ${v.event?esc(v.event):'Chưa có sự kiện'}</span><span class="pill top-signature" title="Chữ ký máy chủ">${esc(v.signature)}</span><button class="top-theme" aria-label="Đổi giao diện sáng / tối" title="Đổi sáng / tối" onclick="toggleTheme()">${uiIcon('moon')}</button><span class="top-avatar" aria-label="Panel quản trị" title="Java ${esc(v.java)} · data v${esc(v.vsData)} · item v${esc(v.vsItem)}">AD</span>`;
   window._online=(window._online||[]).concat([{t:Date.now(),n:s.online}]).slice(-120);drawChart()}catch(e){}}
 function drawChart(){const c=document.getElementById('chart');if(!c)return;const d=window._online||[];if(d.length<2){c.innerHTML='<text x="12" y="90" fill="currentColor" opacity=".5">Đang thu thập số liệu…</text>';return}
@@ -385,7 +479,7 @@ function drawChart(){const c=document.getElementById('chart');if(!c)return;const
   const pts=d.map((x,i)=>`${(i*st).toFixed(1)},${(H-8-(x.n/mx)*(H-24)).toFixed(1)}`).join(' ');
   c.setAttribute('viewBox',`0 0 ${W} ${H}`);c.innerHTML=`<defs><linearGradient id="gg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".45"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#gg)" points="0,${H} ${pts} ${W},${H}"/><polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${pts}"/><text x="6" y="14" font-size="11" fill="currentColor" opacity=".6">cao nhất ${mx} người</text>`}
 function toggleTheme(){const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}}
-try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}
+try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch(e){}
 let logTimer=null;
 // điện thoại: thanh nhảy giữa các cột của trang xưởng; chọn ở danh sách / ô thì tự cuộn tới phần chi tiết
 function beNav(){if(innerWidth>760)return;const be=document.querySelector('#main .be');if(!be)return;const bx=[...be.children].filter(x=>x.classList.contains('box'));if(bx.length<2)return;
@@ -503,27 +597,38 @@ function parseOps(s){return (s||'').split(/[;\n]/).map(x=>x.trim()).filter(Boole
 /* ---------- tổng quan ---------- */
 async function page_dash(){
   const s=await api('stats');const up=s.uptimeSec;
-  const ram=Math.max(0,Math.min(100,s.memMaxMb>0?s.memUsedMb/s.memMaxMb*100:0));
-  const capacity=Math.max(0,Math.min(100,s.maxPlayer>0?s.online/s.maxPlayer*100:0));
-  $('#main').innerHTML=`<div class="page-intro"><div><div class="eyebrow">TRUNG TÂM ĐIỀU HÀNH</div><h2>Tổng quan máy chủ</h2><p>Theo dõi thế giới Ngọc Rồng của bạn, ngay tại đây.</p></div><div class="intro-status ${s.maintenance?'maintenance':''}"><span class="status-dot"></span>${s.maintenance?'Đang bảo trì':'Máy chủ đang hoạt động'}</div></div>
-  <div class="hero-strip"><div><h3>Chào mừng đến với ${esc(s.server)}</h3><p>${fmt(s.online)} người chơi đang khám phá thế giới. Mọi hoạt động, trong tầm tay bạn.</p></div><div class="hero-actions"><button class="p" onclick="location.hash='#players'">Quản lý người chơi ${uiIcon('arrow')}</button><button onclick="location.hash='#bots'">${uiIcon('bot')} Quản lý bot</button></div><svg class="hero-art" viewBox="0 0 200 200" aria-hidden="true"><circle class="orbit" cx="100" cy="100" r="90"/><circle class="orbit" cx="100" cy="100" r="72" stroke-dasharray="3 7"/><circle class="orb" cx="100" cy="100" r="48"/><path class="star" d="m87 78 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Zm26 0 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Zm-26 25 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Zm26 0 3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/><circle class="orb" cx="35" cy="40" r="10"/><circle class="orb" cx="173" cy="144" r="13"/><circle class="orb" cx="39" cy="160" r="6"/></svg></div>
-  <div class="stats dash-stats">
-   <div class="stat"><span class="ico">${uiIcon('users')}</span><span>NGƯỜI CHƠI ONLINE</span><b>${fmt(s.online)}</b><div class="stat-foot"><span class="status-dot"></span> Giới hạn ${fmt(s.maxPlayer)} người chơi</div><div class="metric-track"><span style="width:${capacity}%"></span></div></div>
-   <div class="stat"><span class="ico">${uiIcon('key')}</span><span>TỔNG TÀI KHOẢN</span><b>${fmt(s.accounts)}</b><div class="stat-foot"><a href="#accounts">Người thật ${fmt(s.accounts-(s.botAccounts||0))} · Bot ${fmt(s.botAccounts||0)} →</a></div></div>
-   <div class="stat"><span class="ico">${uiIcon('shield')}</span><span>TỔNG NHÂN VẬT</span><b>${fmt(s.players)}</b><div class="stat-foot"><a href="#players">Người thật ${fmt(s.players-(s.botPlayers||0))} · Bot ${fmt(s.botPlayers||0)} →</a></div></div>
-   <div class="stat"><span class="ico">${uiIcon('bot')}</span><span>BOT ONLINE</span><b>${fmt(s.botsOnline||0)}</b><div class="stat-foot"><a href="#bots">Trung tâm bot →</a></div></div>
-   <div class="stat"><span class="ico">${uiIcon('bot')}</span><span>TỔNG TÀI KHOẢN BOT</span><b>${fmt(s.botAccounts||0)}</b><div class="stat-foot"><a href="#bots">Quản lý tài khoản bot →</a></div></div>
-   <div class="stat"><span class="ico">${uiIcon('bolt')}</span><span>BOSS ĐANG CÓ MẶT</span><b>${fmt(s.bosses)}</b><div class="stat-foot"><a href="#bosses">Quản lý boss →</a></div></div>
+  const pc=(a,b)=>Math.max(0,Math.min(100,b>0?a/b*100:0)),ram=pc(s.memUsedMb,s.memMaxMb),capacity=pc(s.online,s.maxPlayer),botp=pc(s.botsOnline||0,s.botAccounts||0);
+  const upTxt=`${Math.floor(up/86400)} ngày ${Math.floor(up%86400/3600)} giờ ${Math.floor(up%3600/60)} phút`;
+  const hr=new Date().getHours(),greet=hr<11?'Chào buổi sáng':hr<14?'Chào buổi trưa':hr<18?'Chào buổi chiều':'Chào buổi tối';
+  /* thao tác nhanh: [biểu tượng, tên, mô tả, hàm] — dùng chung cho danh sách và ô chọn trong khung chào */
+  window._qa=[['save','Lưu tất cả','Lưu dữ liệu người đang online',()=>act(()=>api('player/save',{}).then(r=>{toast('Đã lưu '+r.saved+' người chơi');return r}))],
+   ['refresh','Nạp lại sự kiện','Đọc lại bảng season_event',()=>act(()=>api('season/cmd',{cmd:'reload'}).then(r=>{toast(r.result);return r}))],
+   ['store','Nạp lại cửa hàng','Áp dụng các sửa đổi cửa hàng',()=>act(()=>api('shop/reload',{}),'Đã nạp lại cửa hàng')],
+   ['bell','Thông báo nhanh','Dòng chữ chạy cho cả server',quickNotify],
+   ['shield','Gỡ chặn IP','Gỡ mọi IP đang bị chống DDoS chặn',()=>act(()=>api('ddos/unban',{}).then(r=>{toast(r.result);return r}))],
+   ['settings','Bảo trì','Đếm ngược rồi tắt server',()=>location.hash='#maint']];
+  const stat=(ic,t,big,of,bar,foot)=>`<div class="m7-stat"><div class="m7-stat-h">${uiIcon(ic)}${t}</div><div class="m7-stat-v"><b>${big}</b>${of?`<span>/ ${of}</span>`:''}</div><div class="m7-bar"><span style="width:${bar}%"></span></div><div class="m7-stat-f">${foot}</div></div>`;
+  $('#main').innerHTML=`<section class="m7-hero"><div class="m7-hero-tx"><span class="m7-chip${s.maintenance?' warn':''}"><i></i>${s.maintenance?'Đang bảo trì':'Đang chạy'}</span>
+   <h2>${greet}, quản trị viên</h2><p>${esc(s.server)} đang có ${fmt(s.online)} người chơi online · chạy liên tục ${upTxt}.</p>
+   <div class="m7-hero-btn"><button class="p" onclick="_qa[0][3]()">${uiIcon('save')} Lưu tất cả</button><select class="m7-run" aria-label="Thao tác nhanh" onchange="if(this.value){_qa[this.value][3]();this.value=''}"><option value="">Thao tác nhanh</option>${_qa.slice(1).map((q,i)=>`<option value="${i+1}">${q[1]}</option>`).join('')}</select></div></div>
+   <svg class="m7-art" viewBox="0 0 260 200" aria-hidden="true"><ellipse cx="150" cy="110" rx="118" ry="52" transform="rotate(-14 150 110)"/><ellipse class="d" cx="150" cy="104" rx="78" ry="78"/><circle class="ball" cx="168" cy="96" r="44"/><circle class="shine" cx="152" cy="78" r="10"/><path class="st" d="m158 92 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Zm22 0 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Zm-11 18 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/><circle class="dot" cx="44" cy="148" r="7"/><path class="spark" d="M92 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3Zm148 118l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></svg></section>
+  <div class="m7-stats">
+   ${stat('users','Người chơi online',fmt(s.online),fmt(s.maxPlayer),capacity,`Giới hạn ${fmt(s.maxPlayer)} người · <a href="#players">Xem</a>`)}
+   ${stat('database','Bộ nhớ RAM',fmt(s.memUsedMb),fmt(s.memMaxMb)+' MB',ram,`CPU ${s.cpuLoad<0?'—':s.cpuLoad.toFixed(2)} / ${fmt(s.cpus)} nhân · ${fmt(s.threads)} luồng`)}
+   ${stat('bot','Bot online',fmt(s.botsOnline||0),fmt(s.botAccounts||0),botp,`<a href="#bots">Trung tâm bot</a>`)}
+   ${stat('bolt','Boss đang có mặt',fmt(s.bosses),'',0,`<a href="#bosses">Quản lý boss</a>`)}
   </div>
-  <div class="be" style="margin-top:14px"><div class="box"><h4>THAO TÁC NHANH</h4><style>.be .qa button{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:0 10px;text-align:left;padding:8px 10px;min-height:0}.be .qa button .quick-icon{grid-row:span 2;margin:0}.be .qa button b,.be .qa button span:not(.quick-icon){margin:0}</style><div class="qa" style="grid-template-columns:1fr;margin:0"><button onclick="act(()=>api('player/save',{}).then(r=>{toast('Đã lưu '+r.saved+' người chơi');return r}))"><span class="quick-icon">${uiIcon('save')}</span><b>Lưu tất cả</b><span>Lưu dữ liệu người online</span></button>
-   <button onclick="act(()=>api('season/cmd',{cmd:'reload'}).then(r=>{toast(r.result);return r}))"><span class="quick-icon">${uiIcon('refresh')}</span><b>Nạp lại sự kiện</b><span>Đọc lại bảng season_event</span></button>
-   <button onclick="act(()=>api('ddos/unban',{}).then(r=>{toast(r.result);return r}))"><span class="quick-icon">${uiIcon('shield')}</span><b>Gỡ chặn IP</b><span>Gỡ mọi IP đang bị chống DDoS chặn</span></button>
-   <button onclick="act(()=>api('shop/reload',{}),'Đã nạp lại cửa hàng')"><span class="quick-icon">${uiIcon('store')}</span><b>Nạp lại shop</b><span>Áp dụng sửa cửa hàng</span></button>
-   <button onclick="quickNotify()"><span class="quick-icon">${uiIcon('bell')}</span><b>Thông báo nhanh</b><span>Dòng chữ chạy cho cả server</span></button>
-   <button onclick="location.hash='#maint'"><span class="quick-icon">${uiIcon('settings')}</span><b>Bảo trì</b><span>Đếm ngược và tắt server</span></button></div></div>
-   <div class="box"><div><div class="section-head"><h3>Hoạt động người chơi</h3><span class="chart-legend">Đang online</span></div><div style="font-size:25px;font-weight:600;letter-spacing:-.7px">${fmt(s.online)} <span class="mute" style="font-size:11px;font-weight:400;letter-spacing:0">người chơi hiện tại</span></div><svg id="chart" class="chart" role="img" aria-label="Biểu đồ số người chơi online"></svg><div class="chart-caption"><span>Dữ liệu từ khi mở panel</span><span>Cập nhật mỗi 15 giây</span></div></div><div class="dashboard-tables" style="grid-template-columns:1fr;margin-top:12px"><section class="card"><div class="roster-title"><div class="roster-head"><span class="heading-icon">${uiIcon('trophy')}</span><div><h3>Top 10 sức mạnh</h3><p>Những chiến binh dẫn đầu máy chủ</p></div></div><a href="#tops">Xem tất cả →</a></div><div id="tp"></div></section><section class="card"><div class="roster-title"><div class="roster-head"><span class="heading-icon">${uiIcon('users')}</span><div><h3>Người đang online</h3><p>Vị trí và sức mạnh hiện tại</p></div></div><a href="#players">Quản lý →</a></div><div id="onl"></div></section></div></div>
-   <div class="box be-r"><div><div class="section-head"><h3>Tài nguyên máy chủ</h3>${uiIcon('settings')}</div><div class="health-row"><span>Bộ nhớ RAM</span><b>${fmt(s.memUsedMb)} / ${fmt(s.memMaxMb)} MB</b></div><div class="metric-track"><span style="width:${ram}%"></span></div><div class="health-detail"><div class="health-row"><span>CPU · tải trung bình</span><b>${s.cpuLoad<0?'—':s.cpuLoad.toFixed(2)} / ${fmt(s.cpus)} nhân</b></div><div class="health-row"><span>Luồng đang chạy</span><b>${fmt(s.threads)}</b></div><div class="health-row"><span>Thời gian hoạt động</span><b>${Math.floor(up/86400)}n ${Math.floor(up%86400/3600)}g ${Math.floor(up%3600/60)}p</b></div></div><div class="event-block"><div class="section-head" style="margin-bottom:7px"><h3>Sự kiện đang diễn ra</h3><a href="#events">Quản lý →</a></div>${s.seasons.length?s.seasons.map(n=>`<span class="tag on1">${esc(n)}</span>`).join(' '):'<span class="mute" style="font-size:11px">Chưa có sự kiện đang chạy</span>'}<div style="margin-top:6px"><a href="#eventtops" style="font-size:10px;text-decoration:none">Xem đua top sự kiện →</a></div></div></div></div></div>
-  <div class="dashboard-footer"><span>NRO Control Panel · chữ ký: Việt</span><span>Khởi động máy chủ: ${esc(s.startedAt)}</span></div>`;
+  <div class="m7-grid"><div class="m7-col">
+   <section class="m7-card"><div class="m7-head"><h3>Thao tác nhanh</h3><span class="mute">Bấm một dòng để chạy ngay</span></div>
+    ${_qa.map((q,i)=>`<button class="m7-row" onclick="_qa[${i}][3]()"><span class="m7-tile">${uiIcon(q[0])}</span><b>${q[1]}</b><span class="m7-desc">${q[2]}</span><span class="m7-pill">Chạy</span><span class="m7-chev">›</span></button>`).join('')}</section>
+   <section class="m7-card"><div class="m7-head"><h3>Hoạt động người chơi</h3><span class="mute">Cập nhật mỗi 15 giây</span></div><svg id="chart" class="chart" role="img" aria-label="Biểu đồ số người chơi online"></svg></section>
+   <section class="m7-card"><div class="m7-head"><h3>Người đang online</h3><a href="#players">Quản lý</a></div><div id="onl"></div></section>
+  </div><div class="m7-col">
+   <section class="m7-card"><div class="m7-head"><h3>Lần khởi động</h3></div><p class="m7-note">Máy chủ bật lúc ${esc(s.startedAt)}, đã chạy ${upTxt}.</p></section>
+   <section class="m7-card"><div class="m7-head"><h3>Đi nhanh</h3></div><div class="m7-go">${[['players','Người chơi'],['bots','Bot'],['events','Sự kiện'],['bosses','Boss'],['config','Cấu hình']].map(x=>`<a href="#${x[0]}">${uiIcon(x[0])}${x[1]}</a>`).join('')}</div></section>
+   <section class="m7-card"><div class="m7-head"><h3>Sự kiện đang diễn ra</h3><a href="#events">Quản lý</a></div>${s.seasons.length?s.seasons.map(n=>`<span class="tag on1">${esc(n)}</span>`).join(' '):'<p class="m7-note">Chưa có sự kiện đang chạy.</p>'}</section>
+   <section class="m7-card"><div class="m7-head"><h3>Top 10 sức mạnh</h3><a href="#tops">Xem tất cả</a></div><div id="tp"></div></section>
+  </div></div>`;
   drawChart();
   api('tops?kind=power').then(r=>$('#tp').innerHTML=rankList(r)).catch(e=>{if(!e.stale)$('#tp').innerHTML=recordEmpty('Chưa tải được bảng xếp hạng',e.message,'trophy')});
   const p=await api('players?online=1');$('#onl').innerHTML=onlineList(p)}
