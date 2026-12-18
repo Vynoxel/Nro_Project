@@ -371,7 +371,7 @@ public class InventoryService {
             return sItem;
         }
         // "Dành cho đệ tử 2": chỉ đệ tử 2 (Uub, Kid Beer, Jiren - đổi bằng Bình hút năng lượng) mặc được
-        if ((item.template.id == 1930 || item.template.id == 1981 || item.template.id == 1932)
+        if (DE2_ONLY.contains((int) item.template.id)
                 && !(player.isPet && (((Pet) player).typePet == 2 || ((Pet) player).typePet == 3 || ((Pet) player).typePet == 4))) {
             Player recipient = player.isPet && ((Pet) player).master != null ? ((Pet) player).master : player;
             Service.gI().sendThongBaoOK(recipient, "Vật phẩm này chỉ dành cho đệ tử 2");
@@ -386,7 +386,7 @@ public class InventoryService {
             }
         }
 
-        if (player.isPet && (item.template.type == 23 || item.template.type == 24 || item.template.type == 27)) {
+        if (player.isPet && (item.template.type == 23 || item.template.type == 24 || item.template.type == 27) && !DE2_ONLY.contains((int) item.template.id)) {
             Player recipient = ((Pet) player).master;
             if (recipient == null) {
                 recipient = player;
@@ -411,6 +411,9 @@ public class InventoryService {
         return sItem;
 
     }
+
+    /** "Dành cho đệ tử 2": cánh / đeo lưng (1930, 1981, 1932) và 7 Ván bay cho đệ 2 (2131 - 2137, đợt 146). */
+    public static final java.util.Set<Integer> DE2_ONLY = java.util.Set.of(1930, 1981, 1932, 2131, 2132, 2133, 2134, 2135, 2136, 2137);
 
     public void itemBagToBody(Player player, int index) {
         if (index < 0 || index >= player.inventory.itemsBag.size()) {
