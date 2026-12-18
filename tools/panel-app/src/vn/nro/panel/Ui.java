@@ -46,7 +46,7 @@ final class Ui {
     static int BG, S1, S2, S3, ON, SUB, PRI, ONPRI, PRIC, ONPRIC, OK, OKC, BAD, BADC, WARN, WARNC, LINE;
     static int BG2, PRI2; // cuối nền chuyển màu, cuối nút chuyển màu
     static int[] HERO; // nền khung đầu trang (3 màu chéo)
-    static String theme = "pink"; // "pink" hồng | "nro" cam ngọc rồng, chọn ở Thêm / Ứng dụng / Chủ đề màu
+    static String theme = "nro"; // Gaming Dark, nhấn cam NRO
     static android.widget.FrameLayout host; // chỗ hiện thanh thông báo (snackbar), do MainActivity đặt
     static final int W = ViewGroup.LayoutParams.MATCH_PARENT, H = ViewGroup.LayoutParams.WRAP_CONTENT;
     static final int FILL = 0, TONAL = 1, OUT = 2, DANGER = 3;
@@ -56,16 +56,16 @@ final class Ui {
     static void init(Activity act) {
         a = act;
         den = act.getResources().getDisplayMetrics().density;
-        dark = (act.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        theme = act.getSharedPreferences("panel", Activity.MODE_PRIVATE).getString("theme", "pink");
+        dark = true; // Panel dùng Gaming Dark cố định, không phụ thuộc giao diện hệ thống.
+        theme = "nro"; // Giữ đồng bộ màu cam trên mọi màn hình.
         OK = dark ? 0xff5fd6a0 : 0xff1d9a62; OKC = dark ? 0xff123026 : 0xffe3f6ec;
         BAD = dark ? 0xffff7b8e : 0xffd2394f; BADC = dark ? 0xff3d161d : 0xfffdecee;
         WARN = dark ? 0xfffbbf24 : 0xffc27400; WARNC = dark ? 0xff362708 : 0xfffdf3e2;
         if ("nro".equals(theme)) { // cam vàng ngọc rồng
             if (dark) {
-                BG = 0xff15110d; BG2 = 0xff100d0a; S1 = 0xff1f1a14; S2 = 0xff29221a; S3 = 0xff352c21; ON = 0xfff7efe6; SUB = 0xffb3a593;
-                PRI = 0xffffa043; PRI2 = 0xfff97316; ONPRI = 0xff2a1503; PRIC = 0xff3d2811; ONPRIC = 0xffffc98a; LINE = 0xff332a20;
-                HERO = new int[]{0xff3b2712, 0xff2f2216, 0xff1f2633};
+                BG = 0xff0b0f14; BG2 = 0xff090c11; S1 = 0xff141a22; S2 = 0xff1b2430; S3 = 0xff263241; ON = 0xfff4f6f8; SUB = 0xff9aa7b5;
+                PRI = 0xffff922e; PRI2 = 0xffff6b00; ONPRI = 0xff1b1007; PRIC = 0xff342316; ONPRIC = 0xffffbd80; LINE = 0xff29323d;
+                HERO = new int[]{0xff382315, 0xff20232b, 0xff151d29};
             } else {
                 BG = 0xfffdf6ee; BG2 = 0xfff8f1ea; S1 = 0xffffffff; S2 = 0xfffcf1e4; S3 = 0xfff3e2cd; ON = 0xff2a1f16; SUB = 0xff7c6a59;
                 PRI = 0xffea6a0c; PRI2 = 0xfff59e0b; ONPRI = 0xffffffff; PRIC = 0xffffecd7; ONPRIC = 0xffa8460a; LINE = 0xfff1e3d3;

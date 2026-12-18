@@ -29,7 +29,7 @@ final class More extends Screen {
     void pickTheme() {
         LinearLayout b = list(S2);
         final android.app.Dialog[] dg = new android.app.Dialog[1];
-        String[][] th = {{"pink", "Hồng", "Hồng phấn, tím nhạt", "ffd63f7c"}, {"nro", "Cam ngọc rồng", "Cam vàng như ngọc rồng", "ffea6a0c"}};
+        String[][] th = {{"nro", "Gaming Dark · Cam", "Nền tối than chì, điểm nhấn cam", "ffff922e"}};
         for (final String[] t : th) {
             android.widget.FrameLayout sw = new android.widget.FrameLayout(a);
             android.graphics.drawable.GradientDrawable g = shape((int) Long.parseLong(t[3], 16), 99);
@@ -110,7 +110,7 @@ final class More extends Screen {
         sec(m, "Ứng dụng");
         LinearLayout u = list(S1);
         u.addView(li(lead("down"), "Cập nhật ứng dụng", "Phiên bản " + MainActivity.version(a) + " · lấy bản mới từ máy chủ", chev(), () -> Update.check(a, true)));
-        u.addView(li(lead("star"), "Chủ đề màu", "pink".equals(theme) ? "Hồng" : "Cam ngọc rồng", chev(), this::pickTheme));
+        u.addView(li(lead("star"), "Chủ đề màu", "Gaming Dark · Cam", chev(), this::pickTheme));
         u.addView(li(lead("swap"), "Đổi máy chủ", MainActivity.host(), chev(), () -> a.showSetup(null)));
         u.addView(li(lead("logout", BADC, BAD), "Đăng xuất", null, null, () -> confirm("Đăng xuất?", "Bạn sẽ cần đăng nhập lại.", "Đăng xuất", true, a::logout)));
         m.addView(u);

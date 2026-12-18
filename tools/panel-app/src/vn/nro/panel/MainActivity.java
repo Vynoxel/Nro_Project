@@ -60,14 +60,9 @@ public class MainActivity extends Activity {
             }
         });
         getWindow().setStatusBarColor(BG);
-        getWindow().setNavigationBarColor(S1);
-        if (!dark) {
-            int f = Build.VERSION.SDK_INT >= 23 ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0;
-            if (Build.VERSION.SDK_INT >= 26) {
-                f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            }
-            getWindow().getDecorView().setSystemUiVisibility(f);
-        }
+        getWindow().setNavigationBarColor(BG2);
+        // Biểu tượng hệ thống luôn sáng trên nền Gaming Dark.
+        getWindow().getDecorView().setSystemUiVisibility(0);
         String s = prefs.getString("server", null);
         if (s == null) {
             showSetup(null);
