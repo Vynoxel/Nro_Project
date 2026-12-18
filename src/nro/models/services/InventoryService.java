@@ -412,8 +412,8 @@ public class InventoryService {
 
     }
 
-    /** "Dành cho đệ tử 2": cánh / đeo lưng (1930, 1981, 1932) và 7 Ván bay cho đệ 2 (2131 - 2137, đợt 146). */
-    public static final java.util.Set<Integer> DE2_ONLY = java.util.Set.of(1930, 1981, 1932, 2131, 2132, 2133, 2134, 2135, 2136, 2137);
+    /** "Dành cho đệ tử 2": cánh / đeo lưng (1930, 1981, 1932) và 7 Ván bay cho đệ 2 (2131 - 2137, đợt 146), Phong hỏa luân (Đệ 2) 2139 (đợt 149). */
+    public static final java.util.Set<Integer> DE2_ONLY = java.util.Set.of(1930, 1981, 1932, 2131, 2132, 2133, 2134, 2135, 2136, 2137, 2139);
 
     public void itemBagToBody(Player player, int index) {
         if (index < 0 || index >= player.inventory.itemsBag.size()) {

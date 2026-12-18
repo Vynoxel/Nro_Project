@@ -54,7 +54,7 @@ public class SeasonEventService implements Runnable {
         return instance;
     }
 
-    // mã sự kiện đã đánh lại theo ngày (Dot141): 1 Halloween, 2 Nhà giáo 20/11, 3 Black Friday (4 Giáng sinh đã xoá, Dot148); -1 = sự kiện đã xoá
+    // mã sự kiện đã đánh lại theo ngày (Dot141): 1 Halloween, 2 Nhà giáo 20/11, 3 Black Friday, 4 Giáng sinh (Dot149: chỉ 2 shop); -1 = sự kiện đã xoá
     public static final int GIO_TO = -1;
     public static final int SUMMER = -1;
     public static final int TEACHERS_DAY = 2; // Nhà giáo Việt Nam 20/11
