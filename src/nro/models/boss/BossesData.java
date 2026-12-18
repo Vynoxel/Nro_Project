@@ -2306,6 +2306,39 @@ public class BossesData {
             AppearType.ANOTHER_LEVEL //type appear
     );
 
+    /** Noel 2026 (diễn đàn): 4 tỷ HP, 15 phút / lần, ngẫu nhiên 1 trong 3 bản đồ tuyết. */
+    public static final BossData COOLER_VANG = new BossData(
+            "Cooler Vàng", //name
+            ConstPlayer.XAYDA, //gender
+            new short[]{709, 710, 711, -1, -1, -1}, //outfit (Cải trang Cooler vàng)
+            200000, //dame
+            new long[]{4_000_000_000L}, //hp
+            new int[]{105, 106, 107}, //map join
+            new int[][]{
+                {Skill.GALICK, 7, 2000},
+                {Skill.ANTOMIC, 7, 6000},},
+            new String[]{"|-1|Ta là Cooler, kẻ mạnh nhất vũ trụ!"}, //text chat 1
+            new String[]{"|-1|Lạnh run chưa lũ sâu bọ?", "|-1|Hô hô hô", "|-1|Hình thái Vàng của ta thế nào?"}, //text chat 2
+            new String[]{"|-1|Ta sẽ quay lại..."}, //text chat 3
+            REST_15_M
+    );
+
+    /** Noel 2026 (diễn đàn): Ma Bư Noel quậy phá các bản đồ Trái Đất, hạ được nhận Cacao nóng. */
+    public static final BossData MA_BU_NOEL = new BossData(
+            "Ma Bư Noel", //name
+            ConstPlayer.XAYDA, //gender
+            new short[]{950, 951, 952, -1, -1, -1}, //outfit (Cải trang Mabư Noel)
+            5000, //dame
+            new long[]{20_000_000}, //hp
+            new int[]{0, 1, 2, 3, 4, 5, 6, 27, 28, 29, 30}, //map join
+            new int[][]{
+                {Skill.DEMON, 7, 2000},},
+            new String[]{}, //text chat 1
+            new String[]{"|-1|Bư đói, Bư muốn ăn kẹo!", "|-1|Giáng sinh vui vẻ!", "|-1|Hô hô hô"}, //text chat 2
+            new String[]{"|-1|Bư đi đây..."}, //text chat 3
+            REST_5_M
+    );
+
     public static final BossData ONG_GIA_NOEL = new BossData(
             "Ông già Noel", //name
             ConstPlayer.XAYDA, //gender

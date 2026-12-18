@@ -499,6 +499,7 @@ public class SeasonEventService implements Runnable {
             try {
                 update();
                 nro.models.services.shenron.RongXuong.tick();
+                nro.models.services.shenron.RongBang.tick();
                 nro.models.services.shenron.RongThanSieuCap.tick();
             } catch (Exception e) {
                 Logger.error("Lỗi cập nhật sự kiện theo mùa: " + e.getMessage() + "\n");
@@ -1003,6 +1004,11 @@ public class SeasonEventService implements Runnable {
             if (isActive(x[0]) && !now.isBefore(from) && !now.isAfter(to)) {
                 return true;
             }
+        }
+        // Noel 2026 (diễn đàn): x3 thẻ nạp và x3 TNSM 00:05 19/12 - 23:59 20/12
+        if (isActive(4) && !now.isBefore(java.time.LocalDateTime.of(now.getYear(), 12, 19, 0, 5))
+                && !now.isAfter(java.time.LocalDateTime.of(now.getYear(), 12, 20, 23, 59, 59))) {
+            return true;
         }
         // 20/11 (diễn đàn): x3 TNSM đến hết 22/11; x3 thẻ nạp 00:05 21/11 - 23:59 22/11
         java.time.LocalDateTime from = java.time.LocalDateTime.of(now.getYear(), 11, tiemNang ? 15 : 21, 0, 5);

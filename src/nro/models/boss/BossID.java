@@ -214,4 +214,6 @@ public class BossID {
     public static final int CADIC_M = -924;
     public static final int BABY = -925;
     public static final int GAU_TUONG_CUOP = -926;
+    public static final int COOLER_VANG = -4001; // Noel 2026: Cooler Vàng (bản đồ tuyết)
+    public static final int MA_BU_NOEL = -4002; // Noel 2026: Ma Bư Noel (Trái Đất), rơi Cacao nóng
 }

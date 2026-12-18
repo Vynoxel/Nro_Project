@@ -2636,6 +2636,9 @@ public class NPoint {
             if (nro.models.services.SeasonEventService.gI().summerPromo(true)) {
                 tiemNang *= 3; // khuyến mãi x3 tiềm năng sự kiện hè
             }
+            if (hoaOwner != null && hoaOwner.nPoint != null && hoaOwner.nPoint.isKhongLanh && nro.models.services.SeasonEventService.gI().isActive(4)) {
+                tiemNang *= 2; // Noel 2026: sư phụ mặc đồ chống lạnh, x2 TNSM cho bản thân và đệ tử
+            }
             tiemNang = calSubTNSM(tiemNang);
             if (tiemNang <= 0) {
                 tiemNang = 1;

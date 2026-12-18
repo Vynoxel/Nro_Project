@@ -1123,8 +1123,9 @@ public class UseItem {
                                             }
                                         }
                                         String badgeName = item.template.name; // item bị dispose khi trừ hết số lượng
+                                        boolean stack = item.template.id == 1765; // Mùa Đông Không Lạnh: cộng dồn hạn (sự kiện Noel 2026)
                                         InventoryService.gI().subQuantityItemsBag(pl, item, 1);
-                                        nro.models.player_badges.BadgesService.giveBadge(pl, idEffect, days);
+                                        nro.models.player_badges.BadgesService.giveBadge(pl, idEffect, days, stack);
                                         Service.gI().point(pl);
                                         Service.gI().sendThongBao(pl, "Đã kích hoạt " + badgeName + (days > 0 ? " (" + days + " ngày)" : " vĩnh viễn"));
                                         InventoryService.gI().sendItemBags(pl);
@@ -1926,6 +1927,10 @@ public class UseItem {
         int tempId = item.template.id;
         if (nro.models.services.shenron.RongXuong.isBiNgo(tempId)) {
             nro.models.services.shenron.RongXuong.openSummon(pl);
+            return;
+        }
+        if (nro.models.services.shenron.RongBang.isNgocBang(tempId)) {
+            nro.models.services.shenron.RongBang.openSummon(pl);
             return;
         }
         if (tempId >= SummonDragon.NGOC_RONG_1_SAO && tempId <= SummonDragon.NGOC_RONG_7_SAO) {

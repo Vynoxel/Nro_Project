@@ -346,6 +346,10 @@ public class BossManager implements Runnable {
                     new Doi();
                 case BossID.ONG_GIA_NOEL ->
                     new OngGiaNoel();
+                case BossID.COOLER_VANG ->
+                    new nro.models.boss.event_noel.CoolerVang();
+                case BossID.MA_BU_NOEL ->
+                    new nro.models.boss.event_noel.MaBuNoel();
                 case BossID.SON_TINH ->
                     new SonTinh();
                 case BossID.THUY_TINH ->
