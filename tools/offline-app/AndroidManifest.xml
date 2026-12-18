@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- targetSdk 28: Android chỉ cho app nhắm API <= 28 chạy chương trình (java, mariadbd) nằm trong thư mục dữ liệu của app (như Termux) -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="vn.nro.offline" android:versionCode="1" android:versionName="1.0">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <application android:label="NRO Offline" android:icon="@mipmap/ic_launcher" android:theme="@style/App"
+        android:allowBackup="false" android:extractNativeLibs="true" android:largeHeap="true">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".ServerService" android:exported="false"/>
+    </application>
+</manifest>

@@ -137,6 +137,20 @@ public class ServerManager {
         Logger.log(Logger.YELLOW, "Bản server (20.jar) build lúc: " + BUILD + "\n"); // để biết VPS đang chạy đúng bản mới
         Logger.log(Logger.YELLOW, "Server đang chạy phiên bản: " + runningVersion() + "\n");
         nro.models.data.SqlBackup.importPendingAtBoot(); // panel đã tải dữ liệu GitHub: nạp trước khi đọc database
+        // bị tắt bằng tín hiệu (app offline bấm Dừng, kill, nro stop): lưu người chơi đang online trước khi thoát
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                int n = 0;
+                for (nro.models.player.Player p : nro.models.panel.PanelApi.onlinePlayers()) {
+                    nro.models.database.PlayerDAO.updatePlayer(p);
+                    n++;
+                }
+                if (n > 0) {
+                    System.out.println("Đã lưu " + n + " người chơi trước khi tắt");
+                }
+            } catch (Throwable ignored) {
+            }
+        }, "SaveOnExit"));
         try {
             timeStart = TimeUtil.getTimeNow("dd/MM/yyyy HH:mm:ss");
             //ShopTab.loadItem();

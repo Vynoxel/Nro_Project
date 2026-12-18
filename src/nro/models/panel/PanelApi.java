@@ -494,7 +494,7 @@ public class PanelApi {
 
     // ------------------------------------------------------------------ người chơi
 
-    static List<Player> onlinePlayers() {
+    public static List<Player> onlinePlayers() {
         for (int i = 0; i < 3; i++) {
             try {
                 List<Player> l = new ArrayList<>();

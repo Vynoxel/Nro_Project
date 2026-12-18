@@ -663,8 +663,17 @@ public class SeasonEventService implements Runnable {
     /** Đua top đang mở mà đã chốt sớm (vd Halloween chốt 19/11 khi sự kiện còn bật tay): không hiện ở "Top", không cộng điểm nữa. */
     private final Set<Integer> closedTops = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    private boolean closedTable; // máy cài mới (chưa chốt top lần nào) chưa có bảng: tạo một lần, khỏi báo lỗi mỗi lượt quét
+
     private void refreshClosedTops() {
         Set<Integer> now = new HashSet<>();
+        if (!closedTable) {
+            try (Connection con = LocalManager.getConnection(); java.sql.Statement st = con.createStatement()) {
+                st.executeUpdate("create table if not exists season_event_top_closed (top_id int primary key, closed_at timestamp not null default current_timestamp)");
+                closedTable = true;
+            } catch (Exception ignored) {
+            }
+        }
         try (Connection con = LocalManager.getConnection();
                 PreparedStatement ps = con.prepareStatement("select top_id, closed_at from season_event_top_closed"); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
