@@ -614,8 +614,10 @@ public class EffectSkin {
                 }
                 for (Item.ItemOption io : ta.itemOptions) {
                     if (io.optionTemplate.id == 9) {
-                        if (io.param < 1000) {
-                            io.param++;
+                        boolean cap6 = ta.template.id == 2128; // Giáp tập luyện cấp 6: 1 phút tính 3 phút, tối đa 32000 phút
+                        int max = cap6 ? 32000 : 1000;
+                        if (io.param < max) {
+                            io.param = Math.min(max, io.param + (cap6 ? 3 : 1));
                             InventoryService.gI().sendItemBody(player);
                         }
                         break;

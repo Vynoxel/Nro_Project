@@ -403,11 +403,23 @@ public class Event2026Service {
         }
     }
 
+    /** Hộp Noel (Hộp diêm thống nhất, Chuông vàng Noel, Ngôi sao tinh tú): món ra do bảo hiểm luôn vĩnh viễn. */
+    static final java.util.Set<Integer> PITY_PERM_BOXES = java.util.Set.of(1758, 1961, 2140);
+    static final int HOP_DIEM = 1758, QUE_DIEM = 1759;
+
     /** Mở 1 hộp; true nếu mở được. */
     private boolean openBoxOne(Player pl, Item box) {
         if (InventoryService.gI().getCountEmptyBag(pl) <= 0) {
             Service.gI().sendThongBao(pl, "Hành trang không còn chỗ trống");
             return false;
+        }
+        Item que = null;
+        if (box.template.id == HOP_DIEM) { // dùng 1 que diêm để mở hộp
+            que = InventoryService.gI().findItemBag(pl, QUE_DIEM);
+            if (que == null || !que.isNotNullItem()) {
+                Service.gI().sendThongBao(pl, "Cần 1 Que diêm để mở Hộp diêm");
+                return false;
+            }
         }
         String boxName = box.template.name; // hộp cuối bị xóa (template = null) khi trừ số lượng
         short boxIcon = box.template.iconID;
@@ -419,6 +431,9 @@ public class Event2026Service {
                 SeasonEventService.gI().goDauTre(pl, "thiep", 1, 49);
             }
             InventoryService.gI().subQuantityItemsBag(pl, box, 1);
+            if (que != null) {
+                InventoryService.gI().subQuantityItemsBag(pl, que, 1);
+            }
             InventoryService.gI().sendItemBags(pl);
             if (boxId == HOM_HALLOWEEN && pl.zone != null) {
                 halloweenOpen(pl, got);
@@ -518,6 +533,7 @@ public class Event2026Service {
                 baoHiem = true;
             }
         }
+        boolean pityPerm = baoHiem && PITY_PERM_BOXES.contains(boxId);
         int qty = Util.nextInt(pick.qtyMin, pick.qtyMax);
         String got;
         int rewardId = pick.itemId <= -100 ? randomByType(-100 - pick.itemId, pl) : genderVariant(pick.itemId, pl);
@@ -541,7 +557,7 @@ public class Event2026Service {
             }
         } else {
             int days = 0;
-            if (pick.days.length > 0 && !(Math.random() * 100 < pick.permRate)) {
+            if (pick.days.length > 0 && !(Math.random() * 100 < pick.permRate) && !pityPerm) {
                 days = pick.days[Util.nextInt(0, pick.days.length - 1)];
             }
             if (pick.permPity > 0 && pick.days.length > 0 && pl != null && pl.isPl() && permPity(pl, boxId, rewardId, days > 0, pick.permPity)) {
