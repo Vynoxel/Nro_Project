@@ -75,12 +75,32 @@ msql() { "$MYSQL" "${DBA[@]}" "$@"; }
 # đợi tiến trình thoát hẳn (ping tắt sớm hơn, bật lại ngay sẽ bị khoá file dữ liệu)
 db_wait_down() { for i in $(seq 1 30); do pgrep -f 'mariadbd|mysqld' >/dev/null || return 0; sleep 1; done; }
 # không user nào có quyền: bật MariaDB bỏ qua kiểm tra quyền (chỉ socket nội bộ), tạo user nro toàn quyền rồi bật lại bình thường
+DATADIR="${PREFIX:-/data/data/com.termux/files/usr}/var/lib/mysql"
+db_skip_grants() {  # bật MariaDB bỏ qua kiểm tra quyền, chỉ socket nội bộ
+    (mysqld_safe --skip-grant-tables --skip-networking >/dev/null 2>&1 &)
+    for i in $(seq 1 60); do mysqladmin ping >/dev/null 2>&1 && break; sleep 1; done
+}
 reset_grants() {
     echo ">> Không có user quản trị MariaDB, đang khôi phục quyền ..."
     pkill -f mariadbd 2>/dev/null; pkill -f mysqld 2>/dev/null; db_wait_down
-    (mysqld_safe --skip-grant-tables --skip-networking >/dev/null 2>&1 &)
-    for i in $(seq 1 60); do mysqladmin ping >/dev/null 2>&1 && break; sleep 1; done
-    "$MYSQL" -u root <<SQL
+    # bảng hệ thống (Aria) hỏng khi Termux bị tắt ngang lúc MariaDB đang chạy ("Table is crashed"): sửa khi MariaDB đã tắt
+    if command -v aria_chk >/dev/null; then
+        for f in "$DATADIR"/mysql/*.MAI; do [ -f "$f" ] && aria_chk -r -q "$f" >/dev/null 2>&1; done
+    fi
+    db_skip_grants
+    "$MYSQL" -u root --force -e "REPAIR TABLE mysql.global_priv, mysql.db, mysql.tables_priv, mysql.columns_priv, mysql.proxies_priv, mysql.roles_mapping" >/dev/null 2>&1
+    if ! "$MYSQL" -u root -e "select count(*) from mysql.global_priv" >/dev/null 2>&1; then
+        # sửa không được: bỏ bảng quyền hỏng rồi tạo lại (chỉ mất danh sách user MariaDB, dữ liệu game không đổi)
+        echo ">> Bảng quyền MariaDB hỏng nặng, tạo lại ..."
+        mysqladmin -u root shutdown >/dev/null 2>&1 || { pkill -f mariadbd; pkill -f mysqld; }
+        db_wait_down
+        mkdir -p "$HOME/nro_mysql_hong" && mv "$DATADIR"/mysql/global_priv.* "$HOME/nro_mysql_hong/" 2>/dev/null
+        db_skip_grants
+        "$(command -v mariadb-upgrade || command -v mysql_upgrade)" -u root --force >/dev/null 2>&1
+        pkill -f mariadbd 2>/dev/null; pkill -f mysqld 2>/dev/null; db_wait_down   # upgrade đã nạp bảng quyền (trống): bật lại bỏ qua quyền
+        db_skip_grants
+    fi
+    "$MYSQL" -u root --force <<SQL
 FLUSH PRIVILEGES;
 DROP USER IF EXISTS ''@'localhost';
 DROP USER IF EXISTS ''@'$(hostname)';
