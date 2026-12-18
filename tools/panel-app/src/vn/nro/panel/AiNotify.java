@@ -112,11 +112,14 @@ public final class AiNotify extends JobService {
     static void show(Context c, String title, String text) {
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder b;
+        boolean sound = c.getSharedPreferences("panel", MODE_PRIVATE).getBoolean("sound", true); // Cài đặt / Âm thanh thông báo
         if (Build.VERSION.SDK_INT >= 26) {
-            nm.createNotificationChannel(new NotificationChannel(CH, "AI thầy", NotificationManager.IMPORTANCE_DEFAULT));
-            b = new Notification.Builder(c, CH);
+            String ch = sound ? CH : CH + "_im"; // kênh im lặng riêng: mức kêu của kênh không đổi được sau khi tạo
+            nm.createNotificationChannel(new NotificationChannel(ch, sound ? "AI thầy" : "AI thầy (im lặng)", sound ? NotificationManager.IMPORTANCE_DEFAULT : NotificationManager.IMPORTANCE_LOW));
+            b = new Notification.Builder(c, ch);
         } else {
             b = new Notification.Builder(c);
+            b.setDefaults(sound ? Notification.DEFAULT_ALL : 0);
         }
         PendingIntent pi = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         b.setSmallIcon(c.getResources().getIdentifier("i_bell", "drawable", c.getPackageName())).setContentTitle(title).setContentText(text.split("\n")[0])

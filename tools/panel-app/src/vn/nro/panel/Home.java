@@ -14,7 +14,8 @@ import static vn.nro.panel.Ui.*;
 final class Home extends Screen {
     static final int POLL_MS = 5000; // 120 mẫu x 5 giây = 10 phút trên biểu đồ
     TextView[] val = new TextView[4], sub = new TextView[4];
-    TextView heroDesc;
+    TextView heroDesc, onl, upt, st;
+    static final int[] GOKU = {101, 65, 66}; // trang phục boss "Gôku" của game, vẽ trên khung đầu trang
     Chart[] charts = new Chart[3];
 
     Home() {
@@ -36,19 +37,48 @@ final class Home extends Screen {
         get("stats", box, r -> {
             JSONObject s = (JSONObject) r;
             box.removeAllViews();
-            hero(box, s);
+            box.addView(Game.banner("NRO PROJECT", "Panel v" + MainActivity.version(a), Game.hero(GOKU)));
+
+            LinearLayout inf = Game.box("Thông tin máy chủ", st = Game.status("Online", OK));
+            onl = Game.info(inf, "users", "Online hiện tại", "—");
+            Game.info(inf, "trophy", "Tổng người chơi", fmt(s.optDouble("players")));
+            Game.info(inf, "bot", "Bot online", fmt(s.optDouble("botsOnline")));
+            upt = Game.info(inf, "event", "Thời gian hoạt động", "—");
+            add(box, inf, 14);
+
+            LinearLayout fn = Game.box("Chức năng nhanh", Game.link("Tất cả", () -> a.tab("more")));
+            LinearLayout g = row();
+            String[][] q = {{"users", "Người chơi", "players"}, {"boss", "Boss", "bosses"}, {"event", "Sự kiện", "events"}, {"gear", "Cài đặt", ""}};
+            for (int i = 0; i < q.length; i++) {
+                final String k = q[i][2];
+                LinearLayout.LayoutParams l = lp(0, H, 1);
+                l.leftMargin = i == 0 ? 0 : dp(8);
+                g.addView(Game.tile(q[i][0], q[i][1], () -> {
+                    if (k.isEmpty()) {
+                        a.open(new Game.Settings());
+                    } else {
+                        a.tab(k);
+                    }
+                }), l);
+            }
+            fn.addView(g);
+            add(box, fn, 14);
+
+            LinearLayout qa = Game.box("Thao tác nhanh", null);
+            LinearLayout ql = list(S2);
+            ql.addView(li(lead("save"), "Lưu tất cả", "Lưu dữ liệu người đang online", chev(), () -> More.save(this)));
+            ql.addView(li(lead("bell"), "Thông báo", "Gửi thông báo và quà cho cả server", chev(), () -> a.open(new More.Notify())));
+            ql.addView(li(lead("event"), "Nạp lại sự kiện", "Đọc lại bảng season_event", chev(), () -> act("season/cmd", Api.o("cmd", "reload"), null, null)));
+            ql.addView(li(lead("store"), "Nạp lại cửa hàng", "Áp dụng các sửa đổi cửa hàng", chev(), () -> act("shop/reload", Api.o(), "Đã nạp lại cửa hàng", null)));
+            ql.addView(li(lead("shield"), "Gỡ chặn IP", "Gỡ mọi IP đang bị chống DDoS chặn", chev(), () -> act("ddos/unban", Api.o(), null, null)));
+            ql.addView(li(lead("power"), "Bảo trì", "Đếm ngược rồi tắt server", chev(), () -> a.open(new More.Maint())));
+            qa.addView(ql);
+            add(box, qa, 14);
+
+            sec(box, "Tài nguyên");
             kpis(box);
             update(s, true);
             add(box, text("Biểu đồ: 10 phút gần nhất, đo trong lúc mở ứng dụng.", 11.5f, SUB, false), 8).setPadding(dp(4), 0, 0, 0);
-
-            sec(box, "Thao tác nhanh");
-            LinearLayout qa = list(S1);
-            qa.addView(li(lead("bell", PRI, ONPRI), "Thông báo", "Gửi thông báo và quà cho cả server", chev(), () -> a.open(new More.Notify())));
-            qa.addView(li(lead("event", PRI, ONPRI), "Nạp lại sự kiện", "Đọc lại bảng season_event", chev(), () -> act("season/cmd", Api.o("cmd", "reload"), null, null)));
-            qa.addView(li(lead("store", PRI, ONPRI), "Nạp lại cửa hàng", "Áp dụng các sửa đổi cửa hàng", chev(), () -> act("shop/reload", Api.o(), "Đã nạp lại cửa hàng", null)));
-            qa.addView(li(lead("shield", PRI, ONPRI), "Gỡ chặn IP", "Gỡ mọi IP đang bị chống DDoS chặn", chev(), () -> act("ddos/unban", Api.o(), null, null)));
-            qa.addView(li(lead("power", WARNC, WARN), "Bảo trì", "Đếm ngược rồi tắt server", chev(), () -> a.open(new More.Maint())));
-            box.addView(qa);
 
             sec(box, "Hệ thống");
             LinearLayout c = card();
@@ -108,15 +138,6 @@ final class Home extends Screen {
 
             every(POLL_MS, () -> get("stats", x -> update((JSONObject) x, true)));
         });
-    }
-
-    /** Nút lớn màu hồng ở cuối màn hình (giống nút "Bắt đầu" của app mẫu): lưu dữ liệu mọi người đang online. */
-    @Override
-    View fab() {
-        LinearLayout b = btn("Lưu tất cả", "save", FILL, () -> More.save(this));
-        b.setMinimumHeight(dp(54));
-        b.setTag("wide");
-        return b;
     }
 
     static String greet() {
@@ -246,8 +267,13 @@ final class Home extends Screen {
         if (sample) {
             Chart.Live.add((float) s.optDouble("online"), ram, (float) Math.max(0, cpu));
         }
-        if (heroDesc != null) {
-            heroText(s);
+        if (onl != null) {
+            long up = s.optLong("uptimeSec");
+            boolean mt = s.optBoolean("maintenance");
+            onl.setText(fmt(s.optDouble("online")) + " / " + fmt(s.optDouble("maxPlayer")));
+            upt.setText((up / 86400 > 0 ? up / 86400 + "n " : "") + up % 86400 / 3600 + "g " + up % 3600 / 60 + "p");
+            st.setText(mt ? "Bảo trì" : "Online");
+            st.setTextColor(mt ? WARN : OK);
         }
         val[0].setText(fmt(s.optDouble("online")));
         sub[0].setText("tối đa " + fmt(s.optDouble("maxPlayer")));

@@ -48,7 +48,11 @@ final class Players extends Paged {
         if (Player.flag(x, "botAccount")) {
             st += " · bot";
         }
-        return Home.pRow(this, x, "#" + x.optInt("id") + " · " + st, sh(x.optDouble("power")) + " SM");
+        final int id = x.optInt("id");
+        boolean on = x.optBoolean("online");
+        st = st.replace("online · ", "").replace("offline · ", "").replace("online", "").replace("offline", "");
+        return li(av(x.optInt("avatar", -1), "users", 48), x.optString("name"), "#" + id + " · " + sh(x.optDouble("power")) + " SM" + st,
+                Game.status(on ? "Online" : "Offline", on ? OK : SUB), () -> a.open(new Player(id)));
     }
 
     /** Chi tiết một nhân vật. */

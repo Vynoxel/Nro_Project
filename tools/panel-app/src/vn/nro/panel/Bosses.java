@@ -16,18 +16,33 @@ final class Bosses extends Screen {
     static String state = "alive";
     static JSONArray templates;
     LinearLayout lst;
+    android.widget.FrameLayout art; // khung đầu trang: vẽ boss đầu tiên đang có mặt
+    boolean drawn;
 
     Bosses() {
         super("bosses", "Boss", false);
     }
 
     @Override
-    View fab() {
-        return MainActivity.fab("plus", "Gọi boss", this::spawn);
-    }
-
-    @Override
     void build(LinearLayout m) {
+        art = new android.widget.FrameLayout(a);
+        art.addView(Game.banner("BOSS", "Quản lý Boss", null));
+        m.addView(art);
+        LinearLayout fn = Game.box("Chức năng Boss", null);
+        LinearLayout r1 = row(), r2 = row();
+        r1.addView(Game.tile("plus", "Gọi boss", this::spawn), lp(0, H, 1));
+        r1.addView(gapL(Game.tile("tool", "Sửa boss", () -> a.open(new World.Bosses()))), lp(0, H, 1));
+        r2.addView(Game.tile("trophy", "Thưởng boss", () -> a.open(new World.BossRw())), lp(0, H, 1));
+        r2.addView(gapL(Game.tile("star", "Ngọc Rồng Sao Đen", () -> a.open(new World.Nrsd()))), lp(0, H, 1));
+        fn.addView(r1);
+        add(fn, r2, 8);
+        add(m, fn, 14);
+        LinearLayout hd = row();
+        hd.addView(text("Danh sách Boss hiện tại", 17, ON, true), lp(0, H, 1));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(W, H);
+        hl.topMargin = dp(22);
+        hl.bottomMargin = dp(4);
+        m.addView(hd, hl);
         chips(m, new String[][]{{"alive", "Đang có mặt"}, {"rest", "Đang nghỉ"}, {"panel", "Gọi từ panel"}, {"", "Tất cả"}}, state, k -> {
             state = k;
             load();
@@ -44,7 +59,13 @@ final class Bosses extends Screen {
             lst.removeAllViews();
             JSONArray rows = ((JSONObject) r).optJSONArray("rows");
             for (int i = 0; rows != null && i < rows.length(); i++) {
-                lst.addView(card(rows.getJSONObject(i)));
+                JSONObject b = rows.getJSONObject(i);
+                lst.addView(card(b));
+                if (!drawn && b.optBoolean("alive") && b.optJSONArray("outfit") != null) { // boss thật của game lên khung đầu trang
+                    drawn = true;
+                    art.removeAllViews();
+                    art.addView(Game.banner("BOSS", b.optString("name"), Game.hero(World.outfit(b))));
+                }
             }
             if (lst.getChildCount() == 0) {
                 lst.addView(empty("Không có boss"));
@@ -55,21 +76,29 @@ final class Bosses extends Screen {
     View card(final JSONObject b) {
         boolean alive = b.optBoolean("alive");
         LinearLayout c = Ui.card();
-        c.setPadding(0, dp(4), 0, alive ? dp(14) : dp(4));
-        c.setBackground(press(surface(S1, 16)));
-        LinearLayout r = li(av(b.optInt("avatar", -1), "boss", 44), b.optString("name"), alive ? b.optString("map") : b.optString("state"),
-                tag(alive ? "có mặt" : b.optString("state"), alive ? 1 : 0), null);
+        c.setPadding(dp(3), dp(6), dp(3), alive ? dp(16) : dp(6));
+        c.setBackground(press(Game.glow(S1, 16)));
+        android.widget.TextView more = text("Chi tiết", 13.5f, PRI, true);
+        android.graphics.drawable.GradientDrawable mg = shape(0, 10);
+        mg.setStroke(Math.max(1, dp(1.2f)), PRI);
+        more.setBackground(mg);
+        more.setPadding(dp(14), dp(7), dp(14), dp(7));
+        View pic = b.optJSONArray("outfit") != null ? World.bossIcon(World.outfit(b)) : av(b.optInt("avatar", -1), "boss", 52);
+        pic.setLayoutParams(new LinearLayout.LayoutParams(dp(56), dp(56)));
+        LinearLayout r = li(pic, b.optString("name"), alive ? b.optString("map") : b.optString("state"), more, null);
         c.addView(r);
         if (alive) {
             double hp = b.optDouble("hp"), max = b.optDouble("hpMax");
             LinearLayout hb = col();
             hb.setPadding(dp(16), 0, dp(16), 0);
             float pct = max > 0 ? (float) (hp * 100 / max) : 0;
-            hb.addView(meter(pct, pct > 50 ? OK : pct > 20 ? WARN : BAD));
             LinearLayout hr = Ui.row();
-            hr.addView(text(sh(hp) + " / " + sh(max) + " HP", 12, SUB, false), lp(0, H, 1));
-            hr.addView(text(Math.round(pct) + "%", 12, ON, true));
-            add(hb, hr, 6);
+            hr.addView(text("HP: " + Math.round(pct) + "%", 13, ON, true), lp(0, H, 1));
+            hr.addView(text(sh(hp) + " / " + sh(max), 12, SUB, false));
+            hb.addView(hr);
+            View mt = meter(pct, pct > 50 ? OK : pct > 20 ? WARN : BAD);
+            ((LinearLayout.LayoutParams) mt.getLayoutParams()).topMargin = dp(6);
+            hb.addView(mt);
             c.addView(hb);
         }
         c.setOnClickListener(v -> sheet(b));
@@ -77,6 +106,17 @@ final class Bosses extends Screen {
         l.bottomMargin = dp(10);
         c.setLayoutParams(l);
         return c;
+    }
+
+    static View gapL(View v) {
+        LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(W, H);
+        l.leftMargin = dp(8);
+        v.setLayoutParams(l);
+        android.widget.FrameLayout f = new android.widget.FrameLayout(v.getContext());
+        f.setPadding(dp(8), 0, 0, 0);
+        v.setLayoutParams(new android.widget.FrameLayout.LayoutParams(W, H));
+        f.addView(v);
+        return f;
     }
 
     void sheet(final JSONObject b) {

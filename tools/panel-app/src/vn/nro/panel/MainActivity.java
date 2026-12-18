@@ -419,16 +419,25 @@ public class MainActivity extends Activity {
         LinearLayout bar = row();
         bar.setMinimumHeight(dp(68));
         bar.setPadding(dp(12), dp(4), dp(12), 0);
+        boolean home = "home".equals(s.tab) && !s.back;
         if (s.back) {
             bar.addView(iconBtn("back", "Quay lại", this::onBackPressed));
-        } else { // tab chính: logo app trước tiêu đề
+        } else if (home) { // Trang chủ: logo ngọc rồng + tên app
             View lg = logo();
-            lg.setLayoutParams(new LinearLayout.LayoutParams(dp(34), dp(34)));
+            lg.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
             bar.addView(lg);
+        } else { // tab chính: biểu tượng cam của tab
+            String ti = "more";
+            for (String[] t : TABS) {
+                if (t[0].equals(s.tab)) {
+                    ti = t[1];
+                }
+            }
+            bar.addView(ic(ti, PRI, 30));
         }
         LinearLayout tt = col();
-        tt.addView(line(s.title, s.back ? 19 : 23, ON, true));
-        String sub = s.sub();
+        tt.addView(line(home ? "NRO Panel" : s.title, s.back ? 20 : 22, ON, true));
+        String sub = home ? "Quản trị máy chủ" : s.sub();
         if (sub != null) {
             tt.addView(line(sub, 12.5f, SUB, false));
         }
@@ -436,16 +445,16 @@ public class MainActivity extends Activity {
         tl.leftMargin = dp(12);
         bar.addView(tt, tl);
         s.actions(bar);
-        bar.addView(iconBtn("refresh", "Tải lại", this::reload));
+        if (home) {
+            bar.addView(iconBtn("gear", "Cài đặt", () -> open(new Game.Settings())));
+        } else {
+            bar.addView(iconBtn("refresh", "Tải lại", this::reload));
+        }
         root.addView(bar);
 
         FrameLayout body = new FrameLayout(this);
         LinearLayout pg = col(), m = col(); // pg: khung đầu trang + nội dung màn (màn có thể xoá hết m để vẽ lại)
         pg.setPadding(dp(16), dp(8), dp(16), dp(96));
-        String[] bn = BANNER.get(s.tab);
-        if (!s.back && bn != null) { // khung đầu trang của tab chính (Trang chủ có khung riêng)
-            add(pg, banner(bn[1], bn[2], bn[0]), 4);
-        }
         pg.addView(m);
         ScrollView sv = new ScrollView(this);
         sv.setClipToPadding(false);
@@ -464,9 +473,11 @@ public class MainActivity extends Activity {
         setContentView(root);
         Ui.host = body;
         s.build(m);
-        pg.setAlpha(0f);
-        pg.setTranslationY(dp(10));
-        pg.animate().alpha(1f).translationY(0).setDuration(200).start(); // chuyển màn nhẹ nhàng
+        if (Game.fx()) { // chuyển màn nhẹ nhàng (tắt ở Cài đặt / Hiệu ứng giao diện)
+            pg.setAlpha(0f);
+            pg.setTranslationY(dp(10));
+            pg.animate().alpha(1f).translationY(0).setDuration(200).start();
+        }
     }
 
     /** Vạch mảnh ngăn cách. */
@@ -477,16 +488,6 @@ public class MainActivity extends Activity {
         return v;
     }
 
-    /** Mô tả + biểu tượng khung đầu trang các tab chính. */
-    static final java.util.HashMap<String, String[]> BANNER = new java.util.HashMap<String, String[]>();
-
-    static {
-        BANNER.put("players", new String[]{"users", "Danh bạ nhân vật", "Tìm, lọc và chỉnh sửa nhân vật, gửi đồ, cộng tiền."});
-        BANNER.put("bosses", new String[]{"boss", "Boss trên các bản đồ", "Đang có mặt, đang nghỉ, gọi boss mới."});
-        BANNER.put("events", new String[]{"event", "Lịch sự kiện", "Bật, tắt, hẹn giờ sự kiện và chốt top."});
-        BANNER.put("more", new String[]{"tool", "Hộp công cụ", "Mọi công cụ quản trị, chia theo nhóm."});
-    }
-
     /** Nền trang chuyển màu nhẹ từ trên xuống. */
     static android.graphics.drawable.GradientDrawable pageBg() {
         return new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{BG, BG2});
@@ -495,8 +496,8 @@ public class MainActivity extends Activity {
     View iconBtn(String icon, String label, final Runnable r) {
         FrameLayout f = new FrameLayout(this);
         f.setContentDescription(label);
-        f.setBackground(press(surface(S1, 99)));
-        f.addView(ic(icon, ON, 21), new FrameLayout.LayoutParams(dp(21), dp(21), Gravity.CENTER));
+        f.setBackground(press(shape(0, 99)));
+        f.addView(ic(icon, "gear".equals(icon) ? PRI : ON, 24), new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
         LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(dp(42), dp(42));
         fl.leftMargin = dp(6);
         f.setLayoutParams(fl);
@@ -510,7 +511,7 @@ public class MainActivity extends Activity {
         nb.setColor(S1);
         float r = dp(24);
         nb.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
-        nb.setStroke(Math.max(1, dp(0.8f)), LINE);
+        nb.setStroke(Math.max(1, dp(1)), (PRI & 0x00ffffff) | 0x55000000);
         n.setBackground(nb);
         n.setElevation(dp(6));
         n.setPadding(0, dp(10), 0, dp(10));
@@ -519,9 +520,8 @@ public class MainActivity extends Activity {
             LinearLayout it = col();
             it.setGravity(Gravity.CENTER_HORIZONTAL);
             FrameLayout pill = new FrameLayout(this);
-            pill.setBackground(shape(sel ? PRIC : 0, 99));
-            pill.addView(ic(t[1], sel ? ONPRIC : SUB, 24), new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
-            it.addView(pill, new LinearLayout.LayoutParams(dp(60), dp(32)));
+            pill.addView(ic(t[1], sel ? PRI : SUB, 26), new FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER));
+            it.addView(pill, new LinearLayout.LayoutParams(dp(60), dp(30)));
             TextView l = line(t[2], 12, sel ? PRI : SUB, sel);
             l.setGravity(Gravity.CENTER);
             add(it, l, 4);

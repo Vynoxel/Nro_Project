@@ -49,6 +49,9 @@ final class More extends Screen {
 
     @Override
     void build(LinearLayout m) {
+        LinearLayout top = list(S1);
+        top.addView(li(lead("gear"), "Cài đặt", "Giao diện, thông báo, hiệu ứng", chev(), () -> a.open(new Game.Settings())));
+        m.addView(top);
         sec(m, "Người chơi & bot");
         LinearLayout pl = list(S1);
         pl.addView(li(lead("key"), "Tài khoản", "Mật khẩu, số dư, khoá, admin, xoá", chev(), () -> a.open(new People.Accounts())));
@@ -112,8 +115,17 @@ final class More extends Screen {
         u.addView(li(lead("down"), "Cập nhật ứng dụng", "Phiên bản " + MainActivity.version(a) + " · lấy bản mới từ máy chủ", chev(), () -> Update.check(a, true)));
         u.addView(li(lead("star"), "Chủ đề màu", "Gaming Dark · Cam", chev(), this::pickTheme));
         u.addView(li(lead("swap"), "Đổi máy chủ", MainActivity.host(), chev(), () -> a.showSetup(null)));
-        u.addView(li(lead("logout", BADC, BAD), "Đăng xuất", null, null, () -> confirm("Đăng xuất?", "Bạn sẽ cần đăng nhập lại.", "Đăng xuất", true, a::logout)));
         m.addView(u);
+        LinearLayout out = btn("Đăng xuất", "logout", FILL, () -> confirm("Đăng xuất?", "Bạn sẽ cần đăng nhập lại.", "Đăng xuất", true, a::logout));
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xffd0242a, 0xff8e1216});
+        g.setCornerRadius(dp(16));
+        g.setStroke(Math.max(1, dp(1.2f)), 0xffff5a4f);
+        out.setBackground(press(g));
+        ((android.widget.TextView) out.getChildAt(1)).setTextColor(0xffffffff);
+        ((android.widget.ImageView) out.getChildAt(0)).setColorFilter(0xffffffff);
+        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(W, H);
+        ol.setMargins(dp(24), dp(24), dp(24), 0);
+        m.addView(out, ol);
     }
 
     static void save(Screen s) {

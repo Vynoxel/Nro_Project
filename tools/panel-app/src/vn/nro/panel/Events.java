@@ -3,6 +3,7 @@ package vn.nro.panel;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -30,7 +31,8 @@ final class Events extends Screen {
         get("seasons", m, r -> {
             JSONArray L = (JSONArray) r;
             m.removeAllViews();
-            LinearLayout on = section(m, "Đang chạy"), main = col(), sub = col();
+            m.addView(Game.banner("SỰ KIỆN", "Quản lý sự kiện", null));
+            LinearLayout on = section(m, "Đang diễn ra"), main = col(), sub = col();
             for (int i = 0; i < L.length(); i++) {
                 JSONObject x = L.getJSONObject(i);
                 (x.optBoolean("active") ? on : x.optBoolean("sub") ? sub : main).addView(eventRow(x));
@@ -59,13 +61,30 @@ final class Events extends Screen {
     View eventRow(final JSONObject x) {
         boolean on = x.optBoolean("active");
         String w = x.optString("window");
-        LinearLayout r = li(lead("event", on ? PRIC : S2, on ? ONPRIC : SUB), x.optString("name"), x.optString("mode") + (w.isEmpty() ? "" : " · " + w),
-                tag(on ? "đang chạy" : "tắt", on ? 1 : 0), () -> sheet(x));
-        r.setBackground(press(surface(S1, 16)));
+        LinearLayout c = col();
+        c.setBackground(Game.glow(S1, 16));
+        c.setPadding(dp(3), dp(6), dp(3), dp(16));
+        String n = x.optString("name").toLowerCase(VI);
+        FrameLayout ic = lead(n.contains("top") || n.contains("đua") ? "trophy" : n.contains("boss") ? "boss" : "event", 0xff1e2633, on ? PRI : SUB);
+        ic.setLayoutParams(new LinearLayout.LayoutParams(dp(52), dp(52)));
+        TextView st = tag(on ? "Đang diễn ra" : "Tắt", on ? 3 : 0);
+        if (on) {
+            android.graphics.drawable.GradientDrawable g = shape(PRIC, 99);
+            g.setStroke(Math.max(1, dp(1)), PRI);
+            st.setBackground(g);
+            st.setTextColor(PRI);
+        }
+        c.addView(li(ic, x.optString("name"), "Thời gian: " + (w.isEmpty() ? x.optString("mode") : w), st, null));
+        LinearLayout b = Game.cta(on ? "Quản lý sự kiện" : "Xem chi tiết", null, () -> sheet(x));
+        b.setMinimumHeight(dp(42));
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(W, H);
+        bl.leftMargin = dp(82);
+        bl.rightMargin = dp(16);
+        c.addView(b, bl);
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(W, H);
-        l.bottomMargin = dp(10);
-        r.setLayoutParams(l);
-        return r;
+        l.bottomMargin = dp(12);
+        c.setLayoutParams(l);
+        return c;
     }
 
     void sheet(final JSONObject x) {

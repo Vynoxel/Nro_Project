@@ -20,7 +20,7 @@ Các mục:
 - Thêm / Thế giới: bản đồ (xem bản đồ thật, bấm chọn toạ độ, đặt / gỡ NPC), quái (hoạt ảnh, nơi xuất hiện) và tỉ lệ rơi đồ, sửa boss (chỉ số, kỹ năng, trang phục, gọi thử), thưởng boss (mô phỏng), Ngọc Rồng Sao Đen, đua top sự kiện, cửa hàng sự kiện, mùa VIP Tori Bot, nhiệm vụ KOL.
 - Thêm / Vận hành: thông báo và quà, giftcode, nhật ký console (tải file log), nhật ký chat, bảo trì, đổi máy chủ.
 
-Các mục còn lại dùng trên panel web. Giao diện Gaming Dark cố định (nền tối than chì, điểm nhấn cam), không theo sáng / tối của điện thoại.
+Các mục còn lại dùng trên panel web. Giao diện Gaming Dark cố định (nền tối than chì, điểm nhấn cam), không theo sáng / tối của điện thoại. Khung đầu trang vẽ nhân vật / boss thật của game trên nền lửa. Nút bánh răng ở Trang chủ (hoặc Thêm / Cài đặt): bật / tắt thông báo, âm thanh thông báo, hiệu ứng giao diện (tắt cho máy yếu).
 
 Cập nhật: mỗi lần mở, app hỏi máy chủ đang kết nối có bản mới không (`/app/panel.json`, file trong `data/panel/app/`). Có thì hiện hộp **Cập nhật**: app tải `panel.apk` và cài đè, giữ nguyên dữ liệu. Lần đầu điện thoại hỏi cho phép NRO Panel cài ứng dụng: bật lên rồi bấm Cập nhật lại. Kiểm tra tay ở Thêm / Ứng dụng / Cập nhật ứng dụng. Muốn đưa bản mới cho mọi máy: cập nhật máy chủ (`nro` → 5 → 3) là xong.
 

@@ -2332,6 +2332,10 @@ public class PanelApi {
             } catch (Exception ignored) {
             }
             o.put("avatar", av);
+            try { // trang phục [đầu, thân, chân]: app vẽ boss nguyên người trên khung đầu trang
+                o.put("outfit", List.of((int) b.getHead(), (int) b.getBody(), (int) b.getLeg()));
+            } catch (Exception ignored) {
+            }
             o.put("gender", (int) b.gender);
             o.put("state", bossState(b));
             o.put("alive", b.zone != null && !b.isDie());

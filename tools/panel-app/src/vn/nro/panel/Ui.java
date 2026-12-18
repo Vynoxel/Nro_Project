@@ -99,36 +99,6 @@ final class Ui {
         return g;
     }
 
-    /** Khung đầu trang của mỗi mục: tiêu đề, mô tả, biểu tượng lớn trong vòng tròn mờ ở góc phải. */
-    static FrameLayout banner(String title, String desc, String icon) {
-        FrameLayout h = new FrameLayout(a);
-        h.setBackground(heroBg(22));
-        h.setClipToOutline(true);
-        lift(h);
-        View ring = new View(a);
-        GradientDrawable rg = shape(0, 99);
-        rg.setStroke(dp(1.5f), (PRI & 0x00ffffff) | 0x40000000);
-        ring.setBackground(rg);
-        FrameLayout.LayoutParams rl = new FrameLayout.LayoutParams(dp(120), dp(120), Gravity.END | Gravity.CENTER_VERTICAL);
-        rl.rightMargin = -dp(18);
-        h.addView(ring, rl);
-        FrameLayout orb = new FrameLayout(a);
-        orb.setBackground(shape(S1, 99));
-        orb.setElevation(dp(2));
-        orb.addView(ic(icon, PRI, 34), new FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER));
-        FrameLayout.LayoutParams ol = new FrameLayout.LayoutParams(dp(72), dp(72), Gravity.END | Gravity.CENTER_VERTICAL);
-        ol.rightMargin = dp(18);
-        h.addView(orb, ol);
-        LinearLayout t = col();
-        t.setPadding(dp(18), dp(16), dp(108), dp(18));
-        t.addView(text(title, 21, ON, true));
-        if (desc != null) {
-            add(t, text(desc, 13.5f, SUB, false), 4);
-        }
-        h.addView(t, new FrameLayout.LayoutParams(W, H));
-        return h;
-    }
-
     static int dp(float v) {
         return Math.round(v * den);
     }
@@ -253,8 +223,11 @@ final class Ui {
     static final int[][] TINT_D = {{0xff35230f, 0xffffc488}, {0xff142a45, 0xff8cc4ff}, {0xff0f2d22, 0xff6ee7b7}, {0xff2a1d45, 0xffc4b5fd}, {0xff3a1630, 0xfff9a8d4}, {0xff0e2e33, 0xff67e8f9}};
     static final int[][] TINT_L = {{0xffffeddc, 0xffc2530a}, {0xffe3efff, 0xff1d5fc2}, {0xffdff6ea, 0xff13804a}, {0xffefe8ff, 0xff6d3fd1}, {0xffffe6f2, 0xffbe2a74}, {0xffdcf6f8, 0xff0e7a86}};
 
-    static FrameLayout lead(String icon) {
-        return lead(icon, PRIC, dark ? ONPRIC : PRI);
+    static FrameLayout lead(String icon) { // biểu tượng cam trơn (kiểu gaming), không ô nền
+        FrameLayout f = lead(icon, 0, PRI);
+        ((FrameLayout.LayoutParams) f.getChildAt(0).getLayoutParams()).width = dp(24);
+        ((FrameLayout.LayoutParams) f.getChildAt(0).getLayoutParams()).height = dp(24);
+        return f;
     }
 
     /** Ảnh vật phẩm / avatar trong ô vuông bo góc; iconId < 0 thì hiện icon dự phòng. */
