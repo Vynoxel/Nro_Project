@@ -83,6 +83,8 @@ public final class ServerService extends Service {
             }
             if (!server.serverReady()) {
                 server.downloadServer(log);
+            } else if (!Server.listening(Server.GAME_PORT)) {
+                server.update(log); // có mạng thì lấy file server mới (không mạng thì bỏ qua)
             }
             ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
             ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(mi);

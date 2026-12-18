@@ -12,7 +12,7 @@ Bên trong app có Java 21 và MariaDB bản Android (lấy từ gói Termux). A
 3. Server sẵn sàng thì app tự mở game. Lần đầu game xin tải dữ liệu từ server trong máy; sau đó bấm **Đổi tài khoản**, đăng nhập tài khoản `1` (hoặc `11`, `111`), mật khẩu `1`. Server chạy nền, có thông báo, kể cả khi đang ở trong game.
 4. Chơi xong bấm **Tắt server** trong app hoặc trên thông báo. Server lưu người chơi đang online rồi mới tắt.
 
-Từ lần thứ hai chơi không cần mạng. Dữ liệu (database, người chơi) nằm trong app; gỡ app là mất hết.
+Từ lần thứ hai chơi không cần mạng. Mở app lúc có mạng thì app tự lấy các file server đã đổi (so danh sách file lưu lúc cài với bản mới nhất), không tải lại cả gói và không mất nhân vật. Dữ liệu (database, người chơi) nằm trong app; gỡ app là mất hết.
 
 Panel quản trị vẫn chạy trong máy ở `127.0.0.1:8088`. App NRO Panel trên cùng điện thoại nhập địa chỉ `127.0.0.1:8088` là quản lý được. Mật khẩu tạm in trong nhật ký server.
 

@@ -14,6 +14,7 @@ import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -123,17 +124,88 @@ final class Server {
         return h;
     }
 
-    /** Mã commit mới nhất (dòng đầu danh sách file). */
-    static String latest() throws IOException {
+    /** Danh sách file bản mới nhất: dòng đầu "# mã commit", sau đó "mã blob TAB cỡ TAB đường dẫn". */
+    static String manifest() throws IOException {
         HttpURLConnection h = open(WORKER + "/update-manifest/manifest.txt");
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(h.getInputStream(), StandardCharsets.UTF_8))) {
-            String l = r.readLine();
-            if (l == null || !l.startsWith("# ") || l.trim().length() != 42) {
+        try (InputStream in = h.getInputStream()) {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            copy(in, o);
+            String m = o.toString("UTF-8");
+            if (!m.startsWith("# ") || m.indexOf('\n') != 42) {
                 throw new IOException("Danh sách file không đúng dạng");
             }
-            return l.substring(2).trim();
+            return m;
         } finally {
             h.disconnect();
+        }
+    }
+
+    static String shaOf(String manifest) {
+        return manifest.substring(2, 42);
+    }
+
+    /** đường dẫn -> mã blob (bỏ file server không cần). */
+    static java.util.HashMap<String, String> blobs(String manifest) {
+        java.util.HashMap<String, String> m = new java.util.HashMap<String, String>();
+        for (String l : manifest.split("\n")) {
+            String[] f = l.split("\t", 3);
+            if (f.length == 3 && !skip(f[2])) {
+                m.put(f[2], f[0]);
+            }
+        }
+        return m;
+    }
+
+    /**
+     * Mở app mà có mạng: cập nhật file server đã đổi (so danh sách file đã lưu lúc cài với bản mới nhất), không tải lại cả gói.
+     * Máy cài trước khi có danh sách lưu (.manifest): chỉ thay 20.jar. Không có mạng thì bỏ qua, chơi bản đang có.
+     */
+    void update(Log log) {
+        try {
+            String m = manifest(), sha = shaOf(m), cur = read(new File(srv, ".ok"));
+            if (cur == null || sha.equals(cur.trim())) {
+                return;
+            }
+            java.util.HashMap<String, String> now = blobs(m);
+            String old = read(new File(srv, ".manifest"));
+            List<String> need = new ArrayList<String>();
+            if (old == null) {
+                need.add("20.jar");
+            } else {
+                java.util.HashMap<String, String> was = blobs(old);
+                for (java.util.Map.Entry<String, String> e : now.entrySet()) {
+                    if (!e.getValue().equals(was.get(e.getKey())) && !e.getKey().equals("Config.properties")) {
+                        need.add(e.getKey());
+                    }
+                }
+            }
+            int k = 0;
+            for (String p : need) {
+                log.line("Cập nhật " + (++k) + "/" + need.size() + ": " + p);
+                StringBuilder u = new StringBuilder(WORKER + "/" + sha);
+                for (String seg : p.split("/")) {
+                    u.append('/').append(URLEncoder.encode(seg, "UTF-8").replace("+", "%20"));
+                }
+                File f = new File(srv, p), t = new File(srv, p + ".tai");
+                f.getParentFile().mkdirs();
+                HttpURLConnection h = open(u.toString());
+                try (InputStream in = h.getInputStream(); OutputStream o = new FileOutputStream(t)) {
+                    copy(in, o);
+                } finally {
+                    h.disconnect();
+                }
+                if (!t.renameTo(f)) {
+                    throw new IOException("Không ghi được " + p);
+                }
+            }
+            write(new File(srv, ".manifest"), m);
+            write(new File(srv, "VERSION"), sha.substring(0, 9));
+            write(new File(srv, ".ok"), sha);
+            if (!need.isEmpty()) {
+                log.line("Đã cập nhật " + need.size() + " file.");
+            }
+        } catch (Exception e) {
+            // không có mạng / Worker lỗi: chơi bản đang có
         }
     }
 
@@ -160,7 +232,7 @@ final class Server {
 
     /** Tải file zip cả nhánh qua Worker, giải nén phần server cần vào srv (giữ Config.properties của máy). */
     static void download(File srv, Log log) throws IOException {
-        String sha = latest();
+        String man = manifest(), sha = shaOf(man);
         log.line("Tải dữ liệu game (khoảng 900 MB, chỉ một lần)...");
         File keep = new File(srv, "Config.properties");
         String cfg = keep.exists() ? read(keep) : null;
@@ -204,6 +276,7 @@ final class Server {
             write(keep, cfg); // giữ cấu hình máy này
         }
         write(new File(srv, "VERSION"), sha.substring(0, 9));
+        write(new File(srv, ".manifest"), man); // lần sau chỉ tải file đổi (update)
         write(new File(srv, ".ok"), sha);
         log.line("Tải xong " + (got >> 20) + " MB, " + files + " file.");
     }

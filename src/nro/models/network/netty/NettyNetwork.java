@@ -175,8 +175,10 @@ public final class NettyNetwork {
 
         @Override
         public void userEventTriggered(ChannelHandlerContext ctx, Object evt) {
-            if (evt instanceof IdleStateEvent && session instanceof MySession ms && ms.player == null) {
-                ctx.close(); // chưa vào game mà im lặng quá lâu
+            // chưa vào game mà im lặng quá lâu: ngắt. Trừ kết nối trong máy (bản offline / Termux cùng điện thoại): game chỉ nối 1 lần
+            // lúc mở, người chơi để màn "Tải dữ liệu" lâu rồi mới bấm thì kết nối đã bị ngắt, tải đứng 0% và vào game thiếu ảnh nền
+            if (evt instanceof IdleStateEvent && session instanceof MySession ms && ms.player == null && !AntiDdos.isLocal(ms.getIP())) {
+                ctx.close();
             }
         }
 
