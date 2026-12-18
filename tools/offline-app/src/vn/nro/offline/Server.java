@@ -46,7 +46,8 @@ final class Server {
 
     Server(Context c) {
         this.c = c;
-        base = c.getFilesDir();
+        // thư mục riêng app_nro: game DragonBoy (bản gộp) xoá sạch file trong files/ khi tải dữ liệu, không đụng tới đây
+        base = c.getDir("nro", Context.MODE_PRIVATE);
         rt = new File(base, "rt");
         srv = new File(base, "srv");
         db = new File(base, "db");
@@ -361,24 +362,73 @@ final class Server {
         log.line("Server game sẵn sàng.");
     }
 
-    /** Tắt: server game trước (tự lưu người chơi khi nhận tín hiệu), rồi MariaDB. */
+    /**
+     * Tắt: server game trước (tự lưu người chơi khi nhận tín hiệu), rồi MariaDB.
+     * Tiến trình app có thể đã khởi động lại (game tự khởi động lại sau khi tải dữ liệu) nên không còn giữ Process:
+     * khi đó tìm server game theo dòng lệnh trong /proc và tắt MariaDB bằng lệnh shutdown.
+     */
     void stop() {
-        for (Process p : new Process[]{java, maria}) {
-            if (p == null) {
-                continue;
-            }
-            p.destroy(); // SIGTERM: java chạy bước lưu khi tắt, MariaDB đóng sạch
-            for (int i = 0; i < 60 && alive(p); i++) {
-                try {
-                    Thread.sleep(500);
-                } catch (InterruptedException ignored) {
-                }
-            }
-            if (alive(p)) {
-                p.destroyForcibly();
+        if (java != null) {
+            end(java);
+        } else {
+            for (int pid : pids("20.jar")) {
+                android.os.Process.sendSignal(pid, 15); // SIGTERM: server lưu người chơi rồi thoát
             }
         }
+        waitClosed(GAME_PORT);
+        if (maria != null) {
+            end(maria);
+        } else if (listening(DB_PORT)) {
+            try {
+                List<String> c = client();
+                c.add("-e");
+                c.add("shutdown");
+                pb(c, base).redirectOutput(new File(tmp, "stop.log")).start().waitFor();
+            } catch (Exception ignored) {
+            }
+            waitClosed(DB_PORT);
+        }
         java = maria = null;
+    }
+
+    static void end(Process p) {
+        p.destroy(); // SIGTERM: java chạy bước lưu khi tắt, MariaDB đóng sạch
+        for (int i = 0; i < 60 && alive(p); i++) {
+            sleep(500);
+        }
+        if (alive(p)) {
+            p.destroyForcibly();
+        }
+    }
+
+    static void waitClosed(int port) {
+        for (int i = 0; i < 60 && listening(port); i++) {
+            sleep(500);
+        }
+    }
+
+    static void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException ignored) {
+        }
+    }
+
+    /** Mã tiến trình (cùng app) có dòng lệnh chứa s. */
+    static List<Integer> pids(String s) {
+        List<Integer> l = new ArrayList<Integer>();
+        File[] ps = new File("/proc").listFiles();
+        for (int i = 0; ps != null && i < ps.length; i++) {
+            String n = ps[i].getName();
+            if (!n.matches("\\d+")) {
+                continue;
+            }
+            String cmd = read(new File(ps[i], "cmdline"));
+            if (cmd != null && cmd.contains(s) && cmd.contains("java")) {
+                l.add(Integer.parseInt(n));
+            }
+        }
+        return l;
     }
 
     static boolean alive(Process p) {

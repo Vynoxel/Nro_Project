@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
         FrameLayout in = new FrameLayout(this);
         in.setBackground(round(0xff120c08, 18, 0));
         in.setClipToOutline(true);
-        in.addView(new Fire(), new FrameLayout.LayoutParams(-1, -1));
+        in.addView(new Fire(this), new FrameLayout.LayoutParams(-1, -1));
         TextView t = new TextView(this);
         t.setText("NGỌC RỒNG\nOFFLINE");
         t.setTextSize(30);
@@ -210,12 +210,18 @@ public final class MainActivity extends Activity {
     }
 
     /** Nền lửa + ngọc rồng 4 sao (giống khung đầu trang app quản trị). */
-    final class Fire extends View {
+    static final class Fire extends View {
         final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final float den;
         int t;
 
-        Fire() {
-            super(MainActivity.this);
+        Fire(android.content.Context c) {
+            super(c);
+            den = c.getResources().getDisplayMetrics().density;
+        }
+
+        int dp(float v) {
+            return Math.round(v * den);
         }
 
         @Override

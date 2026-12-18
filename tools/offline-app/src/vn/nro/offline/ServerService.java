@@ -93,7 +93,7 @@ public final class ServerService extends Service {
             }
             server.startDb(log);
             server.startGame(log, ram);
-            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, note("Server đang chạy · cổng " + Server.GAME_PORT));
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(1, note("Đang chơi · thế giới game chạy trong máy"));
             post(READY, "Server sẵn sàng. Bấm CHƠI để vào game.");
         } catch (Throwable e) {
             post(ERROR, "Lỗi: " + e.getMessage());
@@ -112,11 +112,26 @@ public final class ServerService extends Service {
         } else {
             b = new Notification.Builder(this);
         }
-        PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        Intent li = getPackageManager().getLaunchIntentForPackage(getPackageName()); // app riêng: màn server; bản gộp: vào game
+        PendingIntent open = PendingIntent.getActivity(this, 0, li != null ? li : new Intent(), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, ServerService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
-        b.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("NRO Offline").setContentText(text).setContentIntent(open).setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "Tắt server", stop).build());
+        b.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("Ngọc Rồng Offline").setContentText(text).setContentIntent(open).setOngoing(true)
+                .addAction(new Notification.Action.Builder(null, "Lưu và thoát", stop).build());
         return b.build();
+    }
+
+    /** Người chơi vuốt tắt app: lưu người chơi rồi tắt thế giới game (không chạy nền tiêu pin). */
+    @Override
+    public void onTaskRemoved(Intent root) {
+        new Thread(() -> {
+            if (server != null) {
+                server.stop();
+            }
+            post(OFF, "Đã lưu và tắt.");
+            stopForeground(true);
+            stopSelf();
+        }).start();
+        super.onTaskRemoved(root);
     }
 
     @Override
