@@ -899,6 +899,8 @@ public class SeasonEventService implements Runnable {
                         || n[0] == nro.models.consts.ConstNpc.HOA_HONG
                         || n[0] == nro.models.consts.ConstNpc.DUONG_TANG
                         ? nro.models.npc.NpcFactory.createNPC(m.mapId, 1, x, y, n[0])
+                        : n[0] == nro.models.consts.ConstNpc.CAY_THONG_NOEL
+                        ? new nro.models.event.CayThongNoel(m.mapId, 1, x, y, n[0], nro.models.server.Manager.NPC_TEMPLATES.get(n[0]).avatar)
                         : new EventNpc(m.mapId, x, y, n[0]);
                 if (npc != null) {
                     npc.map = m;

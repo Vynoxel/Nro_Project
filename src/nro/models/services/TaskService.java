@@ -1431,6 +1431,11 @@ public class TaskService {
                     Service.gI().sendThongBao(player, "Bạn nhận được " + que + " Que tre");
                     }
                 }
+                // Noel 2026: nhiệm vụ Bò Mộng khó trở lên thưởng 1 Dây kim tuyến (trang trí Cây thông Noel)
+                if (nro.models.services.SeasonEventService.gI().isActive(4) && player.playerTask.sideTask.level >= ConstTask.HARD) {
+                    InventoryService.gI().addItemBag(player, ItemService.gI().createNewItem((short) 1462));
+                    Service.gI().sendThongBao(player, "Bạn nhận được Dây kim tuyến");
+                }
                 // Noel 2026: nhiệm vụ Bò Mộng thưởng Ngọc rồng băng 5 sao, tối đa 10 viên / ngày
                 if (nro.models.services.SeasonEventService.gI().isActive(4) && nro.models.services.SeasonEventService.gI().takeDaily(player, "nrb5", 10, 1) > 0) {
                     InventoryService.gI().addItemBag(player, ItemService.gI().createNewItem((short) 929));

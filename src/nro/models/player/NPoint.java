@@ -2639,6 +2639,7 @@ public class NPoint {
             if (hoaOwner != null && hoaOwner.nPoint != null && hoaOwner.nPoint.isKhongLanh && nro.models.services.SeasonEventService.gI().isActive(4)) {
                 tiemNang *= 2; // Noel 2026: sư phụ mặc đồ chống lạnh, x2 TNSM cho bản thân và đệ tử
             }
+            tiemNang *= nro.models.event.CayThongNoel.expMult(); // Noel 2026: mốc trang trí cây thông, x exp toàn máy chủ
             tiemNang = calSubTNSM(tiemNang);
             if (tiemNang <= 0) {
                 tiemNang = 1;
