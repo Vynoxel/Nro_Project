@@ -367,6 +367,7 @@ public final class Manager {
         PreparedStatement ps = null;
         ResultSet rs = null;
         try (Connection ConnectionDatabase = LocalManager.getConnection()) {
+            nro.models.database.SchemaPrereqMigration.run(ConnectionDatabase); // bảng / cột tạo lúc chạy: có sẵn cho DB cài mới
             nro.models.database.MapRenumMigration.run(ConnectionDatabase); // dồn số map 183-190 -> 167-174 (trước mọi migration)
             // Các đợt cập nhật cũ viết theo mã option CŨ: sau khi đã chuyển sang bảng option chính thức thì không chạy lại
             // (nhiều đợt tự chạy mỗi lần khởi động, sẽ ghi / xoá nhầm dòng). Máy mới cài: chạy đủ rồi mới chuyển mã.
