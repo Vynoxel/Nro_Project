@@ -423,7 +423,7 @@ public class ItemService {
                 case 2006:
                     return 50;
                 case 2128:
-                    return 50;
+                    return 55;
                 default:
                     return 0;
             }
@@ -432,7 +432,7 @@ public class ItemService {
         }
     }
 
-    /** % sức đánh bị giảm khi đang mặc; cấp 6 (2128) giảm 20% nhưng tháo ra tăng 50%. */
+    /** % sức đánh bị giảm khi đang mặc; cấp 6 (2128) giảm 20% nhưng tháo ra tăng 55%. */
     public int getPercentTrainArmorWorn(Item item) {
         return item != null && item.template.id == 2128 ? 20 : getPercentTrainArmor(item);
     }
