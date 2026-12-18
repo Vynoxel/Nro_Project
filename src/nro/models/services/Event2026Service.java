@@ -434,6 +434,9 @@ public class Event2026Service {
             if (que != null) {
                 InventoryService.gI().subQuantityItemsBag(pl, que, 1);
             }
+            if (boxId == HOP_DIEM || boxId == 2140) { // đua top Hộp Diêm thống nhất / Ngôi sao tinh tú: 1 điểm mỗi hộp
+                SeasonEventService.gI().addTopPointById(boxId == HOP_DIEM ? nro.models.database.Dot152Migration.TOP_HOP_DIEM : nro.models.database.Dot152Migration.TOP_NGOI_SAO, pl, 1);
+            }
             InventoryService.gI().sendItemBags(pl);
             if (boxId == HOM_HALLOWEEN && pl.zone != null) {
                 halloweenOpen(pl, got);

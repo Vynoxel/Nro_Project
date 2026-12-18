@@ -3000,6 +3000,9 @@ public class UseItem {
         int[] th = RadarService.thresholds(cardId, radarTemplate.Max);
         int stage = card.Level >= 1 ? card.Level : 0; // 0: lên Lv.1, 1: lên Lv.2, 2: lên Lv.3
         card.Amount++;
+        if (cardId == 2040) { // đua top Mảnh hồn khỉ con (Giáng sinh): 1 điểm mỗi mảnh dùng
+            nro.models.services.SeasonEventService.gI().addTopPointById(nro.models.database.Dot152Migration.TOP_HON_GOKU, pl, 1);
+        }
         if (card.Amount >= th[stage]) {
             card.Amount = 0;
             card.Level = (byte) (stage + 1);

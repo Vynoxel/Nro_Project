@@ -2444,7 +2444,11 @@ public class SeasonEventService implements Runnable {
     /** Quà đua top: Sao pha lê vàng lấp lánh của top Hộp quà 20-11 (top vàng) là 10% (top 1) / 9% (top 2) vàng từ quái. */
     private Item topRewardItem(int item, int qty, int days, int topId, int rank) {
         Item it = Event2026Service.gI().createItem(item, qty, days);
-        if (item == 1431 && topId == 801) {
+        if (item == 1965 && (topId == nro.models.database.Dot152Migration.TOP_HOP_DIEM || topId == nro.models.database.Dot152Migration.TOP_NGOI_SAO)) { // Pháo hoa NRO max chỉ số
+            it.itemOptions.removeIf(o -> o.optionTemplate == null || o.optionTemplate.id != 93);
+            it.itemOptions.addAll(0, ItemService.gI().getMaxOptions((short) 1965));
+        }
+        if (item == 1431 && (topId == 801 || topId == nro.models.database.Dot152Migration.TOP_NGOI_SAO)) { // Sao pha lê vàng 10% (top 1) / 9%
             for (Item.ItemOption o : it.itemOptions) {
                 if (o.optionTemplate != null && o.optionTemplate.id == 100) {
                     o.param = rank <= 1 ? 10 : 9;
