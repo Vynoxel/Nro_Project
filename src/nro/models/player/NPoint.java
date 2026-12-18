@@ -671,6 +671,10 @@ public class NPoint {
         if (player.effectSkin != null && now < player.effectSkin.neXqUntil) { // Bun ma phù thủy ở gần: +10% né đòn trong 5 giây
             this.tlNeDon += 10;
         }
+        if (has(2129) && has(2130)) { // Ván Bay Rồng Xanh Noel + Cờ Thông Noel: +7% HP, KI
+            this.tlHp.add(7);
+            this.tlMp.add(7);
+        }
         if (has(2044) && has(CO_WORLD_CUP_2026)) { // Ván bay World Cup 2026 + Cờ World Cup 2026: +7% chí mạng
             this.critAdd += 7;
         }
