@@ -89,17 +89,6 @@ reset_grants() {
     fi
     db_skip_grants
     "$MYSQL" -u root --force -e "REPAIR TABLE mysql.global_priv, mysql.db, mysql.tables_priv, mysql.columns_priv, mysql.proxies_priv, mysql.roles_mapping" >/dev/null 2>&1
-    if ! "$MYSQL" -u root -e "select count(*) from mysql.global_priv" >/dev/null 2>&1; then
-        # sửa không được: bỏ bảng quyền hỏng rồi tạo lại (chỉ mất danh sách user MariaDB, dữ liệu game không đổi)
-        echo ">> Bảng quyền MariaDB hỏng nặng, tạo lại ..."
-        mysqladmin -u root shutdown >/dev/null 2>&1 || { pkill -f mariadbd; pkill -f mysqld; }
-        db_wait_down
-        mkdir -p "$HOME/nro_mysql_hong" && mv "$DATADIR"/mysql/global_priv.* "$HOME/nro_mysql_hong/" 2>/dev/null
-        db_skip_grants
-        "$(command -v mariadb-upgrade || command -v mysql_upgrade)" -u root --force >/dev/null 2>&1
-        pkill -f mariadbd 2>/dev/null; pkill -f mysqld 2>/dev/null; db_wait_down   # upgrade đã nạp bảng quyền (trống): bật lại bỏ qua quyền
-        db_skip_grants
-    fi
     "$MYSQL" -u root --force <<SQL
 FLUSH PRIVILEGES;
 DROP USER IF EXISTS ''@'localhost';
@@ -115,9 +104,24 @@ SQL
     mysqladmin -u root shutdown >/dev/null 2>&1 || { pkill -f mariadbd; pkill -f mysqld; }
     db_wait_down; db_up
 }
+# bảng hệ thống của MariaDB hỏng nhiều (Aria "wrong checksum" / "crashed"): cất mọi bảng hệ thống không phải InnoDB sang
+# ~/nro_mysql_hong rồi cho MariaDB tạo lại. Dữ liệu game (team2026, InnoDB) và bảng InnoDB của schema mysql giữ nguyên.
+rebuild_sysdb() {
+    echo ">> Bảng hệ thống MariaDB hỏng, tạo lại (dữ liệu game giữ nguyên) ..."
+    pkill -f mariadbd 2>/dev/null; pkill -f mysqld 2>/dev/null; db_wait_down
+    local bk="$HOME/nro_mysql_hong/$(date +%Y%m%d_%H%M%S)" f
+    mkdir -p "$bk"
+    for f in "$DATADIR"/mysql/*; do [ -f "${f%.*}.ibd" ] || mv "$f" "$bk/"; done
+    mv "$DATADIR"/aria_log* "$bk/" 2>/dev/null
+    mysql_install_db >/dev/null 2>&1
+    db_up
+}
 ensure_db() {
     db_up
-    if ! db_admin; then reset_grants; db_admin || { echo "!! Không khôi phục được quyền MariaDB."; return 1; }; fi
+    if ! db_admin; then
+        reset_grants
+        db_admin || { rebuild_sysdb; db_admin || reset_grants; db_admin; } || { echo "!! Không khôi phục được quyền MariaDB."; return 1; }
+    fi
     msql <<SQL
 CREATE DATABASE IF NOT EXISTS team2026 CHARACTER SET utf8mb4;
 DROP USER IF EXISTS ''@'localhost';
