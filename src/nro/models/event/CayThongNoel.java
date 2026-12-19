@@ -36,6 +36,21 @@ public class CayThongNoel extends Npc {
         super(mapId, status, cx, cy, tempId, avatar);
     }
 
+    /** Effect 72 (cây thông sao vàng, nơ đỏ) vẽ tại chỗ NPC Cây thông trên bản đồ: chuỗi "mã.lớp.x.y" cho phần eff của thông tin map. */
+    public static java.util.List<String> mapEffects(nro.models.map.Map map) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (map != null && map.npcs != null) {
+            for (Npc n : map.npcs) {
+                if (n instanceof CayThongNoel) {
+                    out.add(EFFECT + ".2." + n.cx + "." + n.cy);
+                }
+            }
+        }
+        return out;
+    }
+
+    static final int EFFECT = 72;
+
     /** Hệ số exp toàn máy chủ đang có (1 = không có). */
     public static int expMult() {
         load();

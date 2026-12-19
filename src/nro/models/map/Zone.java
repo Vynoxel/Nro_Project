@@ -734,12 +734,39 @@ public class Zone {
                 msg.writer().writeShort(0);
             }
 
-            // eff item
+            // eff item (+ cây thông Noel effect 72 ở chỗ NPC Cây thông khi có sự kiện Giáng sinh)
+            byte[] effItem = null;
             try {
-                final byte[] effItem = FileIO.readFile("data/map/eff_map/" + this.map.mapId);
-                msg.writer().write(effItem);
+                effItem = FileIO.readFile("data/map/eff_map/" + this.map.mapId);
             } catch (Exception e) {
-                msg.writer().writeShort(0);
+            }
+            java.util.List<String> extra = nro.models.event.CayThongNoel.mapEffects(this.map);
+            if (extra.isEmpty()) {
+                if (effItem != null) {
+                    msg.writer().write(effItem);
+                } else {
+                    msg.writer().writeShort(0);
+                }
+            } else {
+                java.util.List<String[]> kv = new java.util.ArrayList<>();
+                if (effItem != null && effItem.length >= 2) {
+                    try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.ByteArrayInputStream(effItem))) {
+                        int n = in.readUnsignedShort();
+                        for (int i = 0; i < n; i++) {
+                            kv.add(new String[]{in.readUTF(), in.readUTF()});
+                        }
+                    } catch (Exception e) {
+                        kv.clear();
+                    }
+                }
+                for (String v : extra) {
+                    kv.add(new String[]{"eff", v});
+                }
+                msg.writer().writeShort(kv.size());
+                for (String[] e : kv) {
+                    msg.writer().writeUTF(e[0]);
+                    msg.writer().writeUTF(e[1]);
+                }
             }
 
             msg.writer().writeByte(this.map.bgType);

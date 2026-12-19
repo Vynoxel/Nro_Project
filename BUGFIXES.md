@@ -3138,3 +3138,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Chuông Vàng Noel (đợt 166): bảo hiểm theo từng món như Quy Lão: ra Malfoy / Bóng hoa hồng xanh / đỏ có hạn đủ 199 lần thì lần ra thứ 200 vĩnh viễn, Beerus lần thứ 1000 (perm_pity), bỏ kiểu ép ra món.
 - Ma Bư Noel: ngoại hình người tuyết Bư như video (part 2325 - 2327 của Pet Bư Noel) thay cho Cải trang Mabư Noel.
 - NPC Cây thông Noel (đợt 167): hình cây phủ tuyết có sao vàng (icon 12224, part 1358 ở chân), gần cây ở Làng Aru bản chính thức. vsMap 18.
+- NPC Cây thông Noel (đợt 168): hình cây đúng bản chính thức là effect 72 (sao vàng, nơ đỏ, quả cầu cam); NPC 79 để trong suốt (part trống 2004), Zone gửi thêm eff "72.2.x.y" tại chỗ NPC vào phần eff của thông tin map khi có NPC Cây thông (CayThongNoel.mapEffects). vsMap 19.
