@@ -2306,14 +2306,14 @@ public class BossesData {
             AppearType.ANOTHER_LEVEL //type appear
     );
 
-    /** Noel 2026 (diễn đàn): 4 tỷ HP, 15 phút / lần, ngẫu nhiên 1 trong 3 bản đồ tuyết. */
+    /** Noel 2026 (diễn đàn, video): 4 tỷ HP, 15 phút / lần, ở Vùng đất băng giá. */
     public static final BossData COOLER_VANG = new BossData(
             "Cooler Vàng", //name
             ConstPlayer.XAYDA, //gender
             new short[]{709, 710, 711, -1, -1, -1}, //outfit (Cải trang Cooler vàng)
             200000, //dame
             new long[]{4_000_000_000L}, //hp
-            new int[]{105, 106, 107}, //map join
+            new int[]{152}, //map join: Vùng đất băng giá (vào bằng Cây thông vàng ở Cây thông Noel)
             new int[][]{
                 {Skill.GALICK, 7, 2000},
                 {Skill.ANTOMIC, 7, 6000},},
@@ -2329,7 +2329,7 @@ public class BossesData {
             ConstPlayer.XAYDA, //gender
             new short[]{950, 951, 952, -1, -1, -1}, //outfit (Cải trang Mabư Noel)
             5000, //dame
-            new long[]{20_000_000}, //hp
+            new long[]{500_000}, //hp (mỗi đòn trúng 20.000: MaBuNoel.injured)
             new int[]{0, 1, 2, 3, 4, 5, 6, 27, 28, 29, 30}, //map join
             new int[][]{
                 {Skill.DEMON, 7, 2000},},

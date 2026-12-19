@@ -32,7 +32,7 @@ public class BulmaTuongLai extends Npc {
                 }
             } else if (this.mapId == 102) {
                 if (!TaskService.gI().checkDoneTaskTalkNpc(player, this)) {
-                    this.createOtherMenu(player, ConstNpc.BASE_MENU, "learn", "Cửa hàng");
+                    this.createOtherMenu(player, ConstNpc.BASE_MENU, "learn", "Cửa hàng", Bulma.CHE_TAO);
                 }
             }
         }
@@ -52,8 +52,11 @@ public class BulmaTuongLai extends Npc {
                     switch (select) {
                         case 0 ->
                             ShopService.gI().opendShop(player, "BUNMA_FUTURE", true);
-                      
+                        case 1 ->
+                            Bulma.askCheTao(this, player);
                     }
+                } else if (player.idMark.getIndexMenu() == Bulma.MENU_CHE_TAO && select == 0) {
+                    Bulma.cheTaoGiapCap6(this, player);
                             }
                         
                 

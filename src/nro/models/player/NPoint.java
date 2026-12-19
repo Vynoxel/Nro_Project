@@ -1158,6 +1158,11 @@ public class NPoint {
             this.tlMp.add(2);
         }
         applyHiddenCombos();
+        if (this.player.cacaoUntil > System.currentTimeMillis()) { // Cacao nóng: HP +10%, KI +50%, chống lạnh
+            this.tlHp.add(10);
+            this.tlMp.add(50);
+            this.isKhongLanh = true;
+        }
         // CT Android 21 Evil ở gần người mặc CT Android 21 Thân Thiện: +10% chí mạng
         this.critAdd += nearCrit;
         this.tlGiap += nearGiap;

@@ -33,10 +33,10 @@ public class Bulma extends Npc {
                     NpcService.gI().createTutorial(player, tempId, this.avartar, "Xin lỗi cưng, chị chỉ bán đồ cho người Trái Đất");
                 } else if (!player.inventory.itemsDaBan.isEmpty()) {
                     this.createOtherMenu(player, ConstNpc.BASE_MENU,
-                            "Cậu cần trang bị gì cứ đến chỗ tôi nhé", "Cửa\nhàng", CHE_TAO, "Mua lại vật phẩm đã bán");
+                            "Cậu cần trang bị gì cứ đến chỗ tôi nhé", "Cửa\nhàng", "Mua lại vật phẩm đã bán");
                 } else {
                     this.createOtherMenu(player, ConstNpc.BASE_MENU,
-                            "Cậu cần trang bị gì cứ đến chỗ tôi nhé", "Cửa\nhàng", CHE_TAO);
+                            "Cậu cần trang bị gì cứ đến chỗ tôi nhé", "Cửa\nhàng");
                 }
             }
         }
@@ -55,17 +55,12 @@ public class Bulma extends Npc {
                             this.createOtherMenu(player, ConstNpc.IGNORE_MENU, "Xin lỗi cưng, chị chỉ bán đồ cho người Trái Đất", "Đóng");
                         }
                     }
-                    case 1 -> this.createOtherMenu(player, MENU_CHE_TAO, "Chế tạo Giáp tập luyện cấp 6 cần:\n- " + NEED + " Giáp tập luyện cấp 5\n- "
-                            + GEM / 1000 + " k ngọc\nTỉ lệ thành công " + RATE + "%, thất bại mất hết nguyên liệu",
-                            "Chế tạo", "Từ chối");
-                    case 2 -> {
+                    case 1 -> {
                         if (!player.inventory.itemsDaBan.isEmpty()) {
                             ShopService.gI().opendShop(player, "ITEMS_DABAN", true);
                         }
                     }
                 }
-            } else if (player.idMark.getIndexMenu() == MENU_CHE_TAO && select == 0) {
-                cheTaoGiapCap6(player);
             }
         }
     }
@@ -76,14 +71,20 @@ public class Bulma extends Npc {
     static final int NEED = 3, RATE = 50;
     static final long GEM = 10_000L;
 
-    private void cheTaoGiapCap6(Player player) {
+    /** Menu xác nhận chế tạo (Bunma Tương Lai, map 102). */
+    static void askCheTao(Npc npc, Player player) {
+        npc.createOtherMenu(player, MENU_CHE_TAO, "Chế tạo Giáp tập luyện cấp 6 cần:\n- " + NEED + " Giáp tập luyện cấp 5\n- "
+                + GEM / 1000 + " k ngọc\nTỉ lệ thành công " + RATE + "%, thất bại mất hết nguyên liệu", "Chế tạo", "Từ chối");
+    }
+
+    static void cheTaoGiapCap6(Npc npc, Player player) {
         java.util.List<Item> giap5 = player.inventory.itemsBag.stream().filter(it -> it.isNotNullItem() && it.template.id == GIAP_CAP_5).toList();
         int have = giap5.stream().mapToInt(it -> it.quantity).sum();
         String err = have < NEED ? "Cậu cần " + NEED + " Giáp tập luyện cấp 5 trong hành trang (đang có " + have + ")"
                 : player.inventory.gem < GEM ? "Cậu không đủ " + GEM / 1000 + " k ngọc"
                 : InventoryService.gI().getCountEmptyBag(player) < 1 ? "Hành trang đã đầy" : null;
         if (err != null) {
-            this.createOtherMenu(player, ConstNpc.IGNORE_MENU, err, "Đóng");
+            npc.createOtherMenu(player, ConstNpc.IGNORE_MENU, err, "Đóng");
             return;
         }
         int left = NEED;
@@ -103,6 +104,6 @@ public class Bulma extends Npc {
         }
         InventoryService.gI().sendItemBags(player);
         Service.gI().sendMoney(player);
-        this.createOtherMenu(player, ConstNpc.IGNORE_MENU, ok ? "Chế tạo thành công Giáp tập luyện cấp 6" : "Chế tạo thất bại, nguyên liệu đã mất", "Đóng");
+        npc.createOtherMenu(player, ConstNpc.IGNORE_MENU, ok ? "Chế tạo thành công Giáp tập luyện cấp 6" : "Chế tạo thất bại, nguyên liệu đã mất", "Đóng");
     }
 }

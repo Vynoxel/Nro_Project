@@ -405,13 +405,26 @@ public class Event2026Service {
 
     /** Hộp Noel (Hộp diêm thống nhất, Chuông vàng Noel, Ngôi sao tinh tú): món ra do bảo hiểm luôn vĩnh viễn. */
     static final java.util.Set<Integer> PITY_PERM_BOXES = java.util.Set.of(1758, 1961, 2140);
-    static final int HOP_DIEM = 1758, QUE_DIEM = 1759;
+    static final int HOP_DIEM = 1758, QUE_DIEM = 1759, TUI_NGOC_BANG = 1958;
 
     /** Mở 1 hộp; true nếu mở được. */
     private boolean openBoxOne(Player pl, Item box) {
         if (InventoryService.gI().getCountEmptyBag(pl) <= 0) {
             Service.gI().sendThongBao(pl, "Hành trang không còn chỗ trống");
             return false;
+        }
+        if (box.template.id == TUI_NGOC_BANG) { // Túi ngọc rồng băng (Noel 2026): mở ra cả bộ Ngọc rồng băng 1 - 7 sao
+            if (InventoryService.gI().getCountEmptyBag(pl) < 7) {
+                Service.gI().sendThongBao(pl, "Cần 7 ô trống hành trang để mở Túi ngọc rồng băng");
+                return false;
+            }
+            InventoryService.gI().subQuantityItemsBag(pl, box, 1);
+            for (int id = 925; id <= 931; id++) {
+                InventoryService.gI().addItemBag(pl, createItem(id, 1, 0));
+            }
+            InventoryService.gI().sendItemBags(pl);
+            Service.gI().sendThongBao(pl, "Bạn nhận được bộ Ngọc rồng băng 1 - 7 sao");
+            return true;
         }
         Item que = null;
         if (box.template.id == HOP_DIEM) { // dùng 1 que diêm để mở hộp

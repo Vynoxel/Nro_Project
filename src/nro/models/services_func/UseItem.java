@@ -355,6 +355,18 @@ public class UseItem {
                     case 12: //ngọc rồng các loại
                         controllerCallRongThan(pl, item);
                         break;
+                    case 31: // Cacao nóng (Noel 2026): HP +10%, KI +50%, chống lạnh trong 30 phút
+                        if (item.template.id == 1959) {
+                            short icon = item.template.iconID;
+                            pl.cacaoUntil = Math.max(System.currentTimeMillis(), pl.cacaoUntil) + 30 * 60_000L;
+                            InventoryService.gI().subQuantityItemsBag(pl, item, 1);
+                            InventoryService.gI().sendItemBags(pl);
+                            ItemTimeService.gI().sendItemTime(pl, icon, (int) ((pl.cacaoUntil - System.currentTimeMillis()) / 1000));
+                            pl.nPoint.calPoint();
+                            Service.gI().point(pl);
+                            return;
+                        }
+                        break;
                     case 23: //thú cưỡi mới
                     case 24: //thú cưỡi cũ
                         InventoryService.gI().itemBagToBody(pl, indexBag);
