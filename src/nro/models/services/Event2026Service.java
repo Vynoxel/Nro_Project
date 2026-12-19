@@ -404,7 +404,7 @@ public class Event2026Service {
     }
 
     /** Hộp Noel (Hộp diêm thống nhất, Chuông vàng Noel, Ngôi sao tinh tú): món ra do bảo hiểm luôn vĩnh viễn. */
-    static final java.util.Set<Integer> PITY_PERM_BOXES = java.util.Set.of(1758, 1961, 2140);
+    static final java.util.Set<Integer> PITY_PERM_BOXES = java.util.Set.of(1758, 1766, 1961, 2140); // 1766 Que diêm bùng cháy (mở Hộp diêm ra)
     static final int HOP_DIEM = 1758, QUE_DIEM = 1759, TUI_NGOC_BANG = 1958;
 
     /** Mở 1 hộp; true nếu mở được. */
