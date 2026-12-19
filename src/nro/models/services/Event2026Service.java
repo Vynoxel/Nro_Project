@@ -404,6 +404,33 @@ public class Event2026Service {
     }
 
     /** Hộp Noel (Hộp diêm thống nhất, Chuông vàng Noel, Ngôi sao tinh tú): món ra do bảo hiểm luôn vĩnh viễn. */
+    static final java.util.Set<Integer> BOX_PERM_200 = java.util.Set.of(1766, 2140);
+
+    /** Số hộp đã mở chưa ra món vĩnh viễn (box_perm_pity, item_id = 0). set >= 0: ghi giá trị mới. */
+    private static int boxPermCount(Player pl, int boxId, int set) {
+        try (Connection con = nro.models.data.LocalManager.getConnection()) {
+            if (set >= 0) {
+                try (PreparedStatement ps = con.prepareStatement("insert into box_perm_pity (player_id, box_id, item_id, cnt) values (?, ?, 0, ?) on duplicate key update cnt = values(cnt)")) {
+                    ps.setLong(1, pl.id);
+                    ps.setInt(2, boxId);
+                    ps.setInt(3, set);
+                    ps.executeUpdate();
+                }
+                return set;
+            }
+            try (PreparedStatement ps = con.prepareStatement("select cnt from box_perm_pity where player_id = ? and box_id = ? and item_id = 0")) {
+                ps.setLong(1, pl.id);
+                ps.setInt(2, boxId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? rs.getInt(1) : 0;
+                }
+            }
+        } catch (Exception e) {
+            Logger.error("Bảo hiểm 200 hộp: " + e.getMessage() + "\n");
+            return 0;
+        }
+    }
+
     static final java.util.Set<Integer> PITY_PERM_BOXES = java.util.Set.of(1758, 1766, 1961, 2140); // 1766 Que diêm bùng cháy (mở Hộp diêm ra)
     static final int HOP_DIEM = 1758, QUE_DIEM = 1759, TUI_NGOC_BANG = 1958;
 
@@ -550,6 +577,21 @@ public class Event2026Service {
             }
         }
         boolean pityPerm = baoHiem && PITY_PERM_BOXES.contains(boxId);
+        // Que diêm bùng cháy, Ngôi sao tinh tú: mở đủ 200 hộp chưa ra món vĩnh viễn thì hộp thứ 200 ra 1 món ngẫu nhiên trong hộp, vĩnh viễn
+        int boxCnt = -1;
+        if (pl != null && pl.isPl() && BOX_PERM_200.contains(boxId)) {
+            boxCnt = boxPermCount(pl, boxId, -1);
+            if (boxCnt + 1 >= 200) {
+                java.util.List<BoxReward> hsd = list.stream().filter(b -> b.days.length > 0 && b.itemId >= 0).toList();
+                if (!hsd.isEmpty()) {
+                    if (pick.days.length == 0) {
+                        pick = hsd.get(Util.nextInt(0, hsd.size() - 1));
+                    }
+                    pityPerm = true;
+                    baoHiem = true;
+                }
+            }
+        }
         int qty = Util.nextInt(pick.qtyMin, pick.qtyMax);
         String got;
         int rewardId = pick.itemId <= -100 ? randomByType(-100 - pick.itemId, pl) : genderVariant(pick.itemId, pl);
@@ -579,6 +621,9 @@ public class Event2026Service {
             if (pick.permPity > 0 && pick.days.length > 0 && pl != null && pl.isPl() && permPity(pl, boxId, rewardId, days > 0, pick.permPity)) {
                 days = 0; // bảo hiểm: đủ số con có hạn cùng loại -> con này vĩnh viễn
                 baoHiem = true;
+            }
+            if (boxCnt >= 0) {
+                boxPermCount(pl, boxId, pick.days.length > 0 && days == 0 ? 0 : boxCnt + 1); // ra vĩnh viễn (tự nhiên hoặc bảo hiểm): đếm lại từ 0
             }
             Item it = createItem(rewardId, qty, days);
             if (MAX_STAT_BOXES.contains(boxId)) { // Trứng Xên Vàng: pet chỉ số tối đa

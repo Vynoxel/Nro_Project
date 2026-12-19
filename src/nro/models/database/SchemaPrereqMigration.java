@@ -17,6 +17,8 @@ public class SchemaPrereqMigration {
         + " top_id int not null, rank_no int not null, item_id int not null, qty int not null, days int not null default 0,"
         + " created_at timestamp not null default current_timestamp, key (player_id))",
         "create table if not exists season_event_kv (k varchar(64) primary key, v varchar(255) not null)",
+        "create table if not exists box_perm_pity (player_id bigint not null, box_id int not null, item_id int not null, cnt int not null default 0,"
+        + " primary key (player_id, box_id, item_id))",
         "alter table season_event add column if not exists phu tinyint not null default 0, add column if not exists start_at date null,"
         + " add column if not exists end_at date null",
         "alter table item_box_reward add column if not exists pity int not null default 0, add column if not exists perm_pity int not null default 0",
