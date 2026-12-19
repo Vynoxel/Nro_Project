@@ -399,6 +399,10 @@ public class QuyLaoKame extends Npc {
                     menu.add("Quà\nTrung Thu");
                     act.add(5);
                 }
+                if (nro.models.event.DiemDanhNoel.active()) {
+                    menu.add("Điểm danh\nNoel");
+                    act.add(9);
+                }
                 if (ruacon != null && ruacon.quantity >= 1) {
                     menu.add("Giao\nRùa con");
                     act.add(6);
@@ -478,6 +482,9 @@ public class QuyLaoKame extends Npc {
                     case 1 -> Event2026Service.gI().giveDragonBallSet(player, true);
                 }
                 break;
+            case nro.models.event.DiemDanhNoel.MENU:
+                nro.models.event.DiemDanhNoel.select(this, player, select);
+                break;
             case MENU_QUA_TRUNG_THU:
                 switch (select) {
                     case 0 -> Event2026Service.gI().exchangeTrangTron(player);
@@ -521,6 +528,9 @@ public class QuyLaoKame extends Npc {
                 break;
             case 6:
                 handleTradeRuacon(player);
+                break;
+            case 9:
+                nro.models.event.DiemDanhNoel.open(this, player);
                 break;
             case 8:
                 this.createOtherMenu(player, MENU_KOL, "Nhiệm Vụ KOL đã diễn ra.\nMua thêm vé Vip để nhận nhiều phần thưởng hơn",

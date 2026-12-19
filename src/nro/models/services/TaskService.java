@@ -1431,6 +1431,12 @@ public class TaskService {
                     Service.gI().sendThongBao(player, "Bạn nhận được " + que + " Que tre");
                     }
                 }
+                // Noel 2026: Bông tuyết để điểm danh Noel ở Quy Lão (dễ 1, khó 3, siêu khó 5)
+                if (nro.models.event.DiemDanhNoel.active()) {
+                    int bt = nro.models.event.DiemDanhNoel.bongTuyetTask(player.playerTask.sideTask.level);
+                    InventoryService.gI().addItemBag(player, ItemService.gI().createNewItem((short) nro.models.event.DiemDanhNoel.BONG_TUYET, bt));
+                    Service.gI().sendThongBao(player, "Bạn nhận được " + bt + " Bông tuyết");
+                }
                 // Noel 2026: nhiệm vụ Bò Mộng khó trở lên thưởng 1 Dây kim tuyến (trang trí Cây thông Noel)
                 if (nro.models.services.SeasonEventService.gI().isActive(4) && player.playerTask.sideTask.level >= ConstTask.HARD) {
                     InventoryService.gI().addItemBag(player, ItemService.gI().createNewItem((short) 1462));
