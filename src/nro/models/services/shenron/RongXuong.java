@@ -302,6 +302,9 @@ public class RongXuong {
                 ItemTimeService.gI().sendItemTime(pl, ItemService.gI().getTemplate(BI_NGO_1_SAO).iconID, (int) ((u - now) / 1000));
             }
         }
+        if (pl.cacaoUntil > now) { // Cacao nóng (Noel 2026)
+            ItemTimeService.gI().sendItemTime(pl, ItemService.gI().getTemplate(1959).iconID, (int) ((pl.cacaoUntil - now) / 1000));
+        }
     }
 
     private static void leave(Player pl, String text) {

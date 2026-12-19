@@ -1444,7 +1444,7 @@ public class TaskService {
                 }
                 // Noel 2026: nhiệm vụ Bò Mộng thưởng Ngọc rồng băng 5 sao, tối đa 10 viên / ngày
                 if (nro.models.services.SeasonEventService.gI().isActive(4) && nro.models.services.SeasonEventService.gI().takeDaily(player, "nrb5", 10, 1) > 0) {
-                    InventoryService.gI().addItemBag(player, ItemService.gI().createNewItem((short) 929));
+                    InventoryService.gI().addItemBag(player, nro.models.services.Event2026Service.gI().createItem(929, 1, 0));
                     Service.gI().sendThongBao(player, "Bạn nhận được Ngọc rồng băng 5 sao");
                 }
                 summerTaskReward(player, player.playerTask.sideTask.level);

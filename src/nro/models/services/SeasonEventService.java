@@ -1086,6 +1086,14 @@ public class SeasonEventService implements Runnable {
         return true;
     }
 
+    /** Ngọc rồng băng (Noel 2026) rơi kèm chỉ số mặc định: ký gửi ngọc, không giao dịch, hạn 35 ngày. */
+    private static ItemMap withOptions(ItemMap it) {
+        if (it.itemTemplate != null && it.itemTemplate.id >= 925 && it.itemTemplate.id <= 931 && it.options.isEmpty()) {
+            it.options.addAll(ItemService.gI().getListOptionItemShop(it.itemTemplate.id));
+        }
+        return it;
+    }
+
     /** Vật phẩm sự kiện rơi khi đánh quái. */
     public void addMobDrops(List<ItemMap> list, Player pl, Zone zone, int x, int y, int mobTemp) {
         if (pl == null || !pl.isPl()) {
@@ -1099,7 +1107,7 @@ public class SeasonEventService implements Runnable {
                 if (!d.fromBoss && matches(d, pl, mobTemp) && Util.isTrue(rareRate(d.rate, pl.nPoint.tlRareMob), 10000)) {
                     int qty = takeDaily(pl, d, Util.nextInt(d.qtyMin, d.qtyMax));
                     if (qty > 0 && useNeed(pl, d, qty)) {
-                        list.add(new ItemMap(zone, pickItem(d), qty, x, y, pl.id));
+                        list.add(withOptions(new ItemMap(zone, pickItem(d), qty, x, y, pl.id)));
                     }
                 }
             }
@@ -1159,6 +1167,7 @@ public class SeasonEventService implements Runnable {
                     ItemMap it = new ItemMap(boss.zone, pickItem(d), qty, x,
                             boss.zone.map.yPhysicInTop(x, boss.location.y - 24), pl.id);
                     it.needItem = d.needItem;
+                    withOptions(it);
                     Service.gI().dropItemMap(boss.zone, it);
                 }
             }

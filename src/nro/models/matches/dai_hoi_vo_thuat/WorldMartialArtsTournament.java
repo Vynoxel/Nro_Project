@@ -201,7 +201,7 @@ public final class WorldMartialArtsTournament implements Runnable {
                 // Noel 2026: thắng 1 vòng Đại hội Võ thuật được 1 Ngọc rồng băng 3 sao, tối đa 10 viên / ngày
                 if (nro.models.services.SeasonEventService.gI().isActive(4) && plWin.isPl()
                         && nro.models.services.SeasonEventService.gI().takeDaily(plWin, "nrb3", 10, 1) > 0) {
-                    nro.models.services.InventoryService.gI().addItemBag(plWin, nro.models.services.ItemService.gI().createNewItem((short) 927));
+                    nro.models.services.InventoryService.gI().addItemBag(plWin, nro.models.services.Event2026Service.gI().createItem(927, 1, 0));
                     nro.models.services.InventoryService.gI().sendItemBags(plWin);
                     Service.gI().sendThongBao(plWin, "Bạn nhận được Ngọc rồng băng 3 sao");
                 }

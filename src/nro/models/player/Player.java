@@ -286,7 +286,7 @@ public class Player implements Runnable {
     public int hdbaRewardRank; // hạng top mua Hộp đen bí ẩn đang chờ nhận quà
     // điều ước Rồng Xương (Halloween): hết hạn lúc (ms)
     public long hlwPetX3Until, hlwSelfX3Until, hlwHpUntil, hlwKiUntil, hlwDameUntil;
-    public long cacaoUntil; // Cacao nóng (Noel 2026): HP +10%, KI +50%, chống lạnh 30 phút; shortcut: không lưu qua đăng xuất
+    public long cacaoUntil; // Cacao nóng (Noel 2026): HP +10%, KI +50%, chống lạnh 30 phút (lưu ở player_extra.hlw_buffs)
     public boolean skhMenu; // đã từng có Cápsule Vỡ: Bà Hạt Mít hiện Phân rã / Tái tạo vĩnh viễn
     public int wishCrit; // số lần ước +1% chí mạng gốc ở Rồng thần siêu cấp (tối đa 5)
     /** Pet Ma tốc độ: hết bất tử lúc này; Năng lượng E10: hết hiệu lực lúc này */
