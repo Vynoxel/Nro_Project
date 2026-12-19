@@ -2327,7 +2327,7 @@ public class BossesData {
     public static final BossData MA_BU_NOEL = new BossData(
             "Ma Bư Noel", //name
             ConstPlayer.XAYDA, //gender
-            new short[]{950, 951, 952, -1, -1, -1}, //outfit (Cải trang Mabư Noel)
+            new short[]{2325, 2326, 2327, -1, -1, -1}, //outfit: người tuyết Bư như video (hình Pet Bư Noel 1953)
             5000, //dame
             new long[]{500_000}, //hp (mỗi đòn trúng 20.000: MaBuNoel.injured)
             new int[]{0, 1, 2, 3, 4, 5, 6, 27, 28, 29, 30}, //map join
