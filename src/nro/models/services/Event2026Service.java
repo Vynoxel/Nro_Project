@@ -431,7 +431,7 @@ public class Event2026Service {
         }
     }
 
-    static final java.util.Set<Integer> PITY_PERM_BOXES = java.util.Set.of(1758, 1766, 1961, 2140); // 1766 Que diêm bùng cháy (mở Hộp diêm ra)
+    static final java.util.Set<Integer> PITY_PERM_BOXES = java.util.Set.of(1758, 1766, 2140); // 1766 Que diêm bùng cháy (mở Hộp diêm ra); Chuông Vàng Noel dùng perm_pity
     static final int HOP_DIEM = 1758, QUE_DIEM = 1759, TUI_NGOC_BANG = 1958;
 
     /** Mở 1 hộp; true nếu mở được. */

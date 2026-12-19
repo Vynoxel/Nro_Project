@@ -3135,3 +3135,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Hộp Noel (đợt 163): Que diêm bùng cháy, Ngôi sao tinh tú, Chuông vàng Noel ra đồ hạn 7 / 15 / 30 / 45 ngày, 1% vĩnh viễn.
 - Chỉ số đồ Noel theo video (đợt 164): Quả bóng tuyết +20% tốc độ chạy / HP +5% / SĐ +8%, Cờ cây thông SĐ +13%, Pet Cửu Vĩ Hồ chí mạng +3%, Cacao nóng thêm dòng Hiệu lực trong 30 phút, Ngọc rồng băng 1 - 7 sao ký gửi ngọc / không giao dịch / hạn 35 ngày (cả khi rơi từ quái, boss, Bò Mộng, Đại hội Võ thuật). Cacao nóng lưu qua đăng xuất (player_extra.hlw_buffs mốc thứ 6) và hiện lại thời gian khi đăng nhập. vsItem 61.
 - Pet Cửu Vĩ Hồ (đợt 165): chí mạng tung ngẫu nhiên 1 - 13%.
+- Chuông Vàng Noel (đợt 166): bảo hiểm theo từng món như Quy Lão: ra Malfoy / Bóng hoa hồng xanh / đỏ có hạn đủ 199 lần thì lần ra thứ 200 vĩnh viễn, Beerus lần thứ 1000 (perm_pity), bỏ kiểu ép ra món.
