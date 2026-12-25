@@ -98,7 +98,6 @@ public class Dot139Migration {
             // mô tả đúng nguyên văn bản chính thức (ảnh shop Santa); tác dụng thật: Mob.skhLuckBoost / Mob.getItemMobReward / NPoint
             update(con, "update item_template set description = 'Trong vòng tối đa 30 phút +100% cơ hội rơi vật phẩm hiếm, +50% vàng từ quái' where id = 1635");
             update(con, "update item_template set description = 'Trong vòng tối đa 30 phút x2 sức mạnh và tiềm năng của đệ tử' where id = 1628");
-            update(con, "update item_template set description = 'Sức mạnh từ 40 tỉ rơi ở mọi map. Gặp Whis tại hành tinh Bill' where id = 1229");
             if (!exists(con, "select 1 from server_migration where name = 'dot141_only_halloween'")) {
                 // chỉ giữ sự kiện Halloween: tắt lịch tự chạy và bỏ bật tay của mọi sự kiện khác (dữ liệu giữ nguyên để mở lại sau)
                 update(con, "update season_event set enabled = 0 where id <> 7");
@@ -747,7 +746,7 @@ public class Dot139Migration {
                     + "(2411, 1, '[[14211,-4,-5],[14212,-3,-9],[14213,-4,-8],[14214,-2,-9],[14215,-1,-8],[14216,0,-7],[14217,0,-7],[14218,1,-7],[14219,1,-3],[14220,-2,-4],[14221,-4,-8],[14222,-4,-6],[14223,1,-5],[14224,3,-12],[14225,-6,-8],[14226,-6,-8],[2954,0,0]]'), "
                     + "(2412, 2, '[[14227,5,3],[14228,-1,-5],[14229,2,-2],[14230,4,-2],[14231,3,-3],[14232,4,-2],[14233,5,0],[14234,2,0],[14235,1,-4],[14236,1,-5],[14237,4,-2],[14238,2,2],[14239,0,-2],[2955,0,0]]')");
             update(con, "insert into head_avatar (head_id, avatar_id) select 2410, 14240 from dual where not exists (select 1 from head_avatar where head_id = 2410)");
-            update(con, "update item_template set NAME = 'CT Android 21 Tiến Sĩ', description = 'VPSK', TYPE = 5, part = -1, head = 2410, body = 2411, leg = 2412 where id = 1710");
+            update(con, "update item_template set NAME = 'CT Android 21 Tiến Sĩ', description = 'Vật phẩm sự kiện', TYPE = 5, part = -1, head = 2410, body = 2411, leg = 2412 where id = 1710");
             update(con, "update item_template set NAME = 'Karin Kid Lân 2025', description = 'Vật phẩm sự kiện', TYPE = 5, part = -1, head = 1198, body = 1199, leg = 1200 where id = 1785");
             update(con, "update item_template set NAME = 'Cải trang Chan Xư S+', description = 'Cải trang sự kiện KOL', TYPE = 5, part = -1, head = 371, body = 372, leg = 373 where id = 1800");
             writeStats(con, new int[][][]{{{1710}, {50, 24}, {77, 22}, {103, 22}, {159, 5}, {253, 60}, {154, 0}},

@@ -617,7 +617,6 @@ public final class Dot56Migration {
             changed += update(con, "insert into map_template (id, NAME, zones, max_player, data, type, planet_id, bg_type, tile_id, bg_id, waypoints, mobs, npcs, is_map_double) "
                     + "select 171, 'Ngục tù may mắn', zones, max_player, data, type, planet_id, bg_type, tile_id, bg_id, waypoints, mobs, npcs, is_map_double from map_template where id = 155");
         }
-        changed += update(con, "update item_template set description = 'Vào Ngục tù may mắn (vàng rơi nhiều) trong thời gian sử dụng' where id = 2021 and description = 'Vật phẩm sự kiện'");
         if (exists(con, "select 1 from server_migration where name = 'dot65_items'")) {
             return changed;
         }

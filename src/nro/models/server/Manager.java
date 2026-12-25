@@ -448,6 +448,7 @@ public final class Manager {
             nro.models.database.Dot167Migration.run(ConnectionDatabase);
             nro.models.database.Dot168Migration.run(ConnectionDatabase);
             nro.models.database.Dot169Migration.run(ConnectionDatabase);
+            nro.models.database.Dot170Migration.run(ConnectionDatabase);
             nro.models.clan.ClanConfig.load();
             nro.models.clan.ClanBox.init();
             try { // đổi mã option sang bảng chính thức (1 lần, có sao lưu); lỗi thì không chạy server với dữ liệu lẫn mã cũ / mới

@@ -45,7 +45,6 @@ public class Dot115Migration {
             for (String[] f : flags) {
                 update(con, "update flag_bag set icon_data = '" + f[1] + "' where id = " + f[0] + " and trim(icon_data) in ('-1', '')");
             }
-            update(con, "update item_template set description = 'Mặc giảm 50% sức đánh, tháo ra tăng 50% sức đánh' where id = 2006");
             int n = update(con, "delete from item_template_option where option_id in (39, 42, 91, 92, 169, 172, 255, 264)");
             if (n > 0) {
                 Logger.success("Đợt 115: " + n + " dòng \"đi cùng\" chuyển sang kích hoạt ẩn\n");
