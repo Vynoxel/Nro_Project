@@ -2313,7 +2313,7 @@ public class BossesData {
             new short[]{709, 710, 711, -1, -1, -1}, //outfit (Cải trang Cooler vàng)
             200000, //dame
             new long[]{4_000_000_000L}, //hp
-            new int[]{152}, //map join: Vùng đất băng giá (vào bằng Cây thông vàng ở Cây thông Noel)
+            new int[]{191, 192, 193}, //map join: 1 trong 3 bản đồ Vùng đất băng giá (vào bằng Cây thông vàng ở Cây thông Noel)
             new int[][]{
                 {Skill.GALICK, 7, 2000},
                 {Skill.ANTOMIC, 7, 6000},},

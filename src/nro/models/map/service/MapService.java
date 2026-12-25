@@ -477,7 +477,7 @@ public class MapService {
 
     public boolean isMapCold(Map map) {
         int mapId = map.mapId;
-        return (mapId >= 105 && mapId <= 110) || mapId == 152;
+        return (mapId >= 105 && mapId <= 110) || mapId == 152 || (mapId >= 191 && mapId <= 193); // 191 - 193: Vùng đất băng giá sự kiện Noel
     }
 
     public boolean isMapTuongLai(Map map) {

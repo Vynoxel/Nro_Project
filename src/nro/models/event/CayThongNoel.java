@@ -21,7 +21,7 @@ public class CayThongNoel extends Npc {
     static final int CHUONG = 1459, QUA_CHAU = 1460, NGOI_SAO = 1461, DAY_KIM_TUYEN = 1462, MOC_TREO = 1463;
     static final int NR_1 = 14, NR_2 = 15, NR_3 = 16, GEM_NR = 5;
     public static final int CAY_THONG_VANG = 2141;
-    static final int MAP_BANG_GIA = 152;
+    static final int MAP_BANG_GIA = nro.models.database.Dot169Migration.CANH_DONG; // không dùng 152: phó bản Khí Gas Hủy Diệt
     static final int MENU_QUA_CHAU = 7_900_001, MENU_NGOC_RONG = 7_900_002;
     static final int[][] NEED_QUA_CHAU = {{CHUONG, 30}, {QUA_CHAU, 30}, {NGOI_SAO, 30}, {DAY_KIM_TUYEN, 2}, {MOC_TREO, 1}};
     static final int[][] NEED_NGOC_RONG = {{NR_1, 1}, {NR_2, 1}, {NR_3, 1}};
