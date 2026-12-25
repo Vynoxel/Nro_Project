@@ -3139,3 +3139,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Ma Bư Noel: ngoại hình người tuyết Bư như video (part 2325 - 2327 của Pet Bư Noel) thay cho Cải trang Mabư Noel.
 - NPC Cây thông Noel (đợt 167): hình cây phủ tuyết có sao vàng (icon 12224, part 1358 ở chân), gần cây ở Làng Aru bản chính thức. vsMap 18.
 - NPC Cây thông Noel (đợt 168): hình cây đúng bản chính thức là effect 72 (sao vàng, nơ đỏ, quả cầu cam); NPC 79 để trong suốt (part trống 2004), Zone gửi thêm eff "72.2.x.y" tại chỗ NPC vào phần eff của thông tin map khi có NPC Cây thông (CayThongNoel.mapEffects). vsMap 19.
+- Rồng Thần Băng: thêm điều ước 7 (cập nhật Noel 26/12): giảm 200 triệu sức mạnh bản thân, cần trên 40 tỷ sức mạnh như điều ước 7 của Rồng Xương. Năng lượng tà ác: banner tăng sức chứa lên 4.000, server đã gộp được 99.999 / ô nên không đổi.

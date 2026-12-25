@@ -18,8 +18,9 @@ import nro.models.utils.Logger;
 import nro.models.utils.Util;
 
 /**
- * Rồng Thần Băng (sự kiện Noel 2026 "Điều ước đêm đông", theo diễn đàn): đủ 7 viên Ngọc rồng băng 1 - 7 sao thì gọi rồng, ban 1 trong 6 điều ước.
+ * Rồng Thần Băng (sự kiện Noel 2026 "Điều ước đêm đông", theo diễn đàn): đủ 7 viên Ngọc rồng băng 1 - 7 sao thì gọi rồng, ban 1 trong 7 điều ước.
  * Tối đa 30 lần gọi / ngày. Điều ước 6 (1.200 ngọc hồng): từ 60 tỷ sức mạnh, đã ước trên 20 bộ, 1 lần cả sự kiện.
+ * Điều ước 7 (cập nhật 26/12): giảm 200 triệu sức mạnh, cần trên 40 tỷ sức mạnh như điều ước 7 của Rồng Xương.
  * Hình rồng: lệnh gọi rồng loại 1 của client (Rồng Băng, hiệu ứng 25 gốc).
  */
 public class RongBang {
@@ -29,7 +30,8 @@ public class RongBang {
     private static final int GIANG_SINH = 4;
     private static final long WAIT_MS = 5 * 60_000L;
     private static final int MAX_PER_DAY = 30, RUBY = 1200, RUBY_NEED_WISH = 20;
-    private static final long RUBY_POWER = 60_000_000_000L, INTRINSIC_POWER = 10_000_000_000L;
+    private static final long RUBY_POWER = 60_000_000_000L, INTRINSIC_POWER = 10_000_000_000L,
+            REDUCE_MIN_POWER = 40_000_000_000L, REDUCE_POWER = 200_000_000L;
     private static final int CT_BLACK_GOHAN_ROSE = 883, DEO_LUNG_KEO_NOEL = 1760;
 
     private static final String SAY = "Ta sẽ ban cho ngươi một điều ước, ngươi có 5 phút, hãy chọn đi:\n"
@@ -38,7 +40,8 @@ public class RongBang {
             + "3) Cải trang Siêu Thần (90 ngày)\n"
             + "4) Cải trang Black Gohan Rose (90 ngày)\n"
             + "5) Đeo lưng Kẹo Noel (15 - 30 ngày, có cơ hội vĩnh viễn)\n"
-            + "6) 1.200 ngọc hồng (từ 60 tỷ sức mạnh, đã ước trên 20 lần, 1 lần cả sự kiện)";
+            + "6) 1.200 ngọc hồng (từ 60 tỷ sức mạnh, đã ước trên 20 lần, 1 lần cả sự kiện)\n"
+            + "7) Giảm 200 triệu sức mạnh bản thân (yêu cầu trên 40 tỷ sức mạnh)";
 
     private static class State {
 
@@ -119,7 +122,7 @@ public class RongBang {
     }
 
     private static void menu(Player pl) {
-        NpcService.gI().createMenuRongThieng(pl, MENU_WISH, SAY, "Điều\nước 1", "Điều\nước 2", "Điều\nước 3", "Điều\nước 4", "Điều\nước 5", "Điều\nước 6");
+        NpcService.gI().createMenuRongThieng(pl, MENU_WISH, SAY, "Điều\nước 1", "Điều\nước 2", "Điều\nước 3", "Điều\nước 4", "Điều\nước 5", "Điều\nước 6", "Điều\nước 7");
     }
 
     /** Menu con mèo (gọi rồng) và rồng thiêng (chọn điều ước). Trả về true nếu đúng menu Rồng Thần Băng. */
@@ -141,7 +144,7 @@ public class RongBang {
                     return true;
                 }
                 if (menu == MENU_WISH) {
-                    if (select >= 0 && select < 6) {
+                    if (select >= 0 && select < 7) {
                         st.wish = select + 1;
                         NpcService.gI().createMenuRongThieng(pl, MENU_CONFIRM, "Ngươi có chắc muốn ước ?", "Điều\nước " + st.wish, "Từ chối");
                     }
@@ -211,6 +214,16 @@ public class RongBang {
                 pl.inventory.ruby += RUBY;
                 Service.gI().sendMoney(pl);
                 Service.gI().sendThongBao(pl, "Bạn nhận được " + Util.numberToMoney(RUBY) + " ngọc hồng");
+            }
+            case 7 -> {
+                if (pl.nPoint.power <= REDUCE_MIN_POWER) {
+                    Service.gI().sendThongBao(pl, "Cần trên 40 tỷ sức mạnh");
+                    menu(pl);
+                    return;
+                }
+                pl.nPoint.power -= REDUCE_POWER;
+                Service.gI().point(pl);
+                Service.gI().sendThongBao(pl, "Sức mạnh của bạn đã giảm " + Util.numberToMoney(REDUCE_POWER));
             }
             default -> {
                 return;
