@@ -39,6 +39,7 @@ form{display:grid;gap:14px}
 label{display:grid;gap:5px;font-weight:600;font-size:14px}
 input,select{width:100%;min-height:44px;padding:8px 12px;font-weight:400;font-size:16px;border:1px solid var(--vien);border-radius:8px;background:var(--nen)}
 .cua{width:min(400px,100% - 28px);margin:40px auto}.sai{color:var(--loi);font-weight:600}
+.khac{display:grid;grid-template-columns:1fr 92px;gap:10px}
 .nho{display:flex;gap:10px;align-items:flex-start}.nho input{width:20px;min-height:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--cam)}.nho small{display:block;margin-top:2px}
 .buoc{margin:14px 0 0;padding-left:22px;display:grid;gap:10px;max-width:62ch}.buoc li::marker{color:var(--nhan);font-weight:700}
 .mk{position:relative}.mk input{padding-right:64px}
@@ -89,8 +90,11 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--nhan);
   <div class="thiet-lap o">
     <form id="f">
       <h2>Thiết lập</h2>
-        <label>Máy chủ<input id="host" list="ds" required autocapitalize="off" spellcheck="false" placeholder="dragon1.teamobi.com"><datalist id="ds"></datalist></label>
-        <label>Cổng<input id="port" type="number" inputmode="numeric" min="1" max="65535" value="14445" required></label>
+      <label>Máy chủ<select id="sv"></select></label>
+      <div class="khac" id="khac" hidden>
+        <label>Địa chỉ<input id="host" autocapitalize="off" spellcheck="false" placeholder="IP hoặc tên miền"></label>
+        <label>Cổng<input id="port" type="number" inputmode="numeric" min="1" max="65535" value="14445"></label>
+      </div>
       <label>Tài khoản<input id="user" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
       <label class="mk">Mật khẩu<input id="pass" type="password" autocomplete="current-password" required><button type="button" id="hien" aria-label="Hiện mật khẩu">Hiện</button></label>
       <label>Chỗ treo<select id="map"><option value="">Chỗ nhân vật đang đứng</option></select>
@@ -145,13 +149,19 @@ function hoiKhoa(){document.querySelector('main').hidden=true;$('cua').hidden=fa
 $('mo-khoa').onsubmit=e=>{e.preventDefault();localStorage.khoa=$('khoa').value.trim().split('#').pop();location.reload()};
 
 if(XA){$('o-nho').hidden=false;$('giu').textContent='Treo chạy trên Cloudflare: đóng trang, tắt máy vẫn treo tiếp.'}
-for(let i=1;i<15;i++)$('ds').append(new Option('','dragon'+i+'.teamobi.com'));
-for(const i of['host','port','user'])$(i).value=localStorage[i]||$(i).value;
+// cổng theo danh sách máy chủ TeaMobi gửi cho client (01/01/2027), mặc định 14445
+const CONG={8:14446,9:14447,13:14446,14:18001},SV=Object.fromEntries(Array.from({length:15},(_,i)=>[i+1,'dragon'+(i+1)+'.teamobi.com:'+(CONG[i+1]||14445)]));
+for(const i in SV)$('sv').append(new Option('Vũ trụ '+i,i));$('sv').append(new Option('Máy chủ khác','khac'));
+const tenMay=m=>{const i=Object.keys(SV).find(i=>SV[i]===m);return i?'Vũ trụ '+i:m};
+const doiSv=()=>{const k=$('sv').value==='khac';$('khac').hidden=!k;$('host').required=$('port').required=k};$('sv').onchange=doiSv;
+for(const i of['sv','host','port','user'])$(i).value=localStorage[i]||$(i).value;
+doiSv();
 $('hien').onclick=()=>{const an=$('pass').type==='password';$('pass').type=an?'text':'password';$('hien').textContent=an?'Ẩn':'Hiện';$('hien').setAttribute('aria-label',an?'Ẩn mật khẩu':'Hiện mật khẩu')};
 $('map').onchange=()=>$('goi-y').textContent=$('map').value?'Nhân vật tự đi tới map này và đứng cạnh quái ở giữa map.':'Ra map cần treo, thoát game rồi bấm bắt đầu. Map xa cần có capsule trong hành trang.';
 goi('/maps').then(m=>{for(const[h,l]of Object.entries(m)){const g=document.createElement('optgroup');g.label='Đi bộ từ '+h;for(const[i,t]of l)g.append(new Option(t,i));$('map').append(g)}}).catch(()=>{});
-$('f').onsubmit=async e=>{e.preventDefault();$('chay').disabled=true;for(const i of['host','port','user'])localStorage[i]=$(i).value.trim();
-  try{const r=await post('/chay',{host:$('host').value.trim(),port:+$('port').value,user:$('user').value.trim(),pass:$('pass').value,map:$('map').value?+$('map').value:null,nho:XA&&$('nho').checked});if(r.kq!=='ok'){bao('Không bắt đầu được: '+r.kq);$('chay').disabled=false;return}}catch{}
+$('f').onsubmit=async e=>{e.preventDefault();$('chay').disabled=true;for(const i of['sv','host','port','user'])localStorage[i]=$(i).value.trim();
+  const[host,port]=(SV[$('sv').value]||$('host').value.trim()+':'+$('port').value).split(':');
+  try{const r=await post('/chay',{host,port:+port,user:$('user').value.trim(),pass:$('pass').value,map:$('map').value?+$('map').value:null,nho:XA&&$('nho').checked});if(r.kq!=='ok'){bao('Không bắt đầu được: '+r.kq);$('chay').disabled=false;return}}catch{}
   $('chay').disabled=false;await capNhat()};
 $('dung').onclick=async()=>{$('dung').disabled=true;try{await post('/dung')}catch{}await new Promise(r=>setTimeout(r,500));$('dung').disabled=false;await capNhat()};
 
@@ -198,7 +208,7 @@ async function capNhat(){
   document.body.classList.toggle('chay',s.chay);$('den').className='den'+(s.chay?' chay':s.loi?' loi':'');$('den').lastChild.textContent=s.chay?'Đang treo':s.loi?'Đã dừng do lỗi':'Chưa treo';
   document.title=(s.chay?'Đang treo':s.loi?'Dừng do lỗi':'Chưa treo')+' | Treo đệ tử';
   $('dung').hidden=!s.chay;$('f').hidden=s.chay;$('dang').hidden=!s.chay;bao(s.loi&&!s.chay?s.tt:'');
-  if(s.chay)dong($('phien'),[['Nhân vật',s.nv||'Đang đăng nhập'],['Máy chủ',s.may],['Chỗ treo',s.diem?s.diem.ten+(s.diem.khu!=null?' khu '+s.diem.khu:''):'Chưa xác định'],['Đã treo',lau(s.giay)],['Về lấy đậu',s.chuyen+' lần'],['Capsule',s.capsule?'Có':'Không có']]);
+  if(s.chay)dong($('phien'),[['Nhân vật',s.nv||'Đang đăng nhập'],['Máy chủ',tenMay(s.may)],['Chỗ treo',s.diem?s.diem.ten+(s.diem.khu!=null?' khu '+s.diem.khu:''):'Chưa xác định'],['Đã treo',lau(s.giay)],['Về lấy đậu',s.chuyen+' lần'],['Capsule',s.capsule?'Có':'Không có']]);
   $('bang').hidden=!co;$('chua').hidden=co||s.chay||s.loi;$('tin-khoi').hidden=!s.nk.length;
   const nk=s.nk.map(x=>{const l=the('li');l.append(the('span',x.slice(0,8)),the('span',x.slice(9)));l.firstChild.className='mo';return l});$('nk').replaceChildren(...nk);
   $('tin').replaceChildren(...(s.tin.length?s.tin:['Chưa có tin nào.']).map(x=>the('li',x)));
