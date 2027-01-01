@@ -38,7 +38,7 @@ main{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-column
 form{display:grid;gap:14px}
 label{display:grid;gap:5px;font-weight:600;font-size:14px}
 input,select{width:100%;min-height:44px;padding:8px 12px;font-weight:400;font-size:16px;border:1px solid var(--vien);border-radius:8px;background:var(--nen)}
-.cua{max-width:400px;margin:60px auto}.sai{color:var(--loi);font-weight:600}
+.cua{width:min(400px,100% - 28px);margin:40px auto}.sai{color:var(--loi);font-weight:600}
 .buoc{margin:14px 0 0;padding-left:22px;display:grid;gap:10px;max-width:62ch}.buoc li::marker{color:var(--nhan);font-weight:700}
 .mk{position:relative}.mk input{padding-right:64px}
 .mk button{position:absolute;right:4px;bottom:4px;height:36px;padding:0 10px;border:0;background:none;color:var(--nhan);font-size:14px;font-weight:600;cursor:pointer}
@@ -81,7 +81,7 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--nhan);
 </div></header>
 
 <section class="o cua" id="cua" hidden><form id="mo-khoa"><h2>Trang riêng</h2><label>Khoá hoặc link riêng<input id="khoa" type="password" autocomplete="current-password" required></label>
-  <small>Link riêng hiện ra khi chạy python treo.py trên máy treo.</small><p class="sai" id="sai" role="alert" hidden>Khoá không đúng.</p><button class="nut chinh">Mở trang</button></form></section>
+  <small>Chạy python treo.py trên máy treo, chép cả dòng link hiện ra sau chữ “Hoặc từ máy khác” rồi dán vào đây. Chỉ cần làm một lần.</small><p class="sai" id="sai" role="alert" hidden>Khoá không đúng.</p><button class="nut chinh">Mở trang</button></form></section>
 
 <main>
   <div class="thiet-lap o">
