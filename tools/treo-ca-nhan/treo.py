@@ -431,6 +431,9 @@ def tu_kiem():
     g = object.__new__(Game); g.tui = [(13, 5), None]
     g._xu_ly(-36, struct.pack('>bbi', 2, 0, 4)); assert g.so(DAU) == 4
     g._xu_ly(-36, struct.pack('>bbi', 2, 0, 0)); g._xu_ly(-36, struct.pack('>bbi', 2, 1, 3)); assert g.so(DAU) == 0
+    g.hanh_tinh = 0; nv = struct.pack('>bibbh', 0, 1, 0, 2, 5) + chuoi('abc') + struct.pack('>bbqhhb', 0, 0, 9, 0, 0, 2) + struct.pack('>b2hqii', 2, 7, 8, 1, 2, 3)
+    g._xu_ly(-30, nv + b'\x01\xff\xff' + b'\x02' + do + struct.pack('>hi', 48, 100) + b'\xff\xff' + b'\x00' + b'\x00' * 30)
+    assert g.co_tui and g.so(DAU) == 5 and g.hanh_tinh == 2
     print('tự kiểm ok')
 
 

@@ -64,7 +64,7 @@ export function docTuiNhanVat(r) {
   const p0 = r.p;
   for (const k of KIEU) {
     try {
-      r.p = p0 + 2 + 8 + 2 + 2 + 1; r.p += 2 * r.ub(); r.p += 8 + 4 + 4; // cờ, sức mạnh, hành tinh, kỹ năng, vàng / ngọc
+      r.p = p0 + 2 + 8 + 2 + 2 + 1; const n = r.ub(); r.p += 2 * n + 8 + 4 + 4; // cờ, sức mạnh, hành tinh, kỹ năng, vàng / ngọc
       const [, tui] = r.lap(3, () => r.lap(r.ub(), () => { const o = docDo(r, ...k); if (o && (o[0] < 0 || o[1] < 0)) throw new RangeError(); return o; }));
       return [tui, k];
     } catch { /* thử cách khác */ }
