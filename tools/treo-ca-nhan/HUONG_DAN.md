@@ -10,6 +10,15 @@ Mở http://127.0.0.1:8123, nhập máy chủ, cổng, tài khoản, mật khẩ
 
 Chạy trên VPS Linux mà muốn xem từ máy khác: `ssh -L 8123:127.0.0.1:8123 user@ip-vps` rồi mở địa chỉ trên. Không mở cổng 8123 ra mạng.
 
+## Điều khiển từ xa qua Cloudflare
+Trang https://nro-treo.dov77471.workers.dev chỉ mở được bằng link riêng, in ra khi chạy `treo.py` (cần file `cloudflare.json` cạnh `treo.py`).
+Máy chạy `treo.py` tự nối lên Cloudflare, không cần mở cổng hay SSH. Việc treo vẫn nằm ở máy đó: tắt máy là dừng treo.
+
+- Ai có link riêng hoặc `cloudflare.json` đều điều khiển được: không gửi cho ai. Lộ thì đổi khoá bằng `KHOA_MOI=1 bash cloudflare/treo/deploy.sh`, rồi chép `cloudflare.json` mới sang máy treo.
+- Bấm Bắt đầu từ xa thì mật khẩu đi qua Worker của mình tới máy treo, không được lưu lại trên Cloudflare.
+- Chỉ nối 1 máy treo. Xoá `cloudflare.json` thì chỉ còn mở được tại máy.
+- Sửa giao diện xong thì đưa lên: `CF_API_TOKEN=... CF_ACCOUNT_ID=... bash cloudflare/treo/deploy.sh`.
+
 ## Nó làm gì
 - Đứng ở chỗ treo, bảo đệ tử tấn công. HP / KI / thể lực đệ (hoặc HP sư phụ) dưới 20% thì ăn đậu.
 - Hết đậu thì về nhà thu hoạch cây đậu thần, đợi cây ra ít nhất nửa cây rồi quay lại đúng map, khu, vị trí cũ. Không bấm mục tốn ngọc.

@@ -38,6 +38,7 @@ main{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-column
 form{display:grid;gap:14px}
 label{display:grid;gap:5px;font-weight:600;font-size:14px}
 input,select{width:100%;min-height:44px;padding:8px 12px;font-weight:400;font-size:16px;border:1px solid var(--vien);border-radius:8px;background:var(--nen)}
+.cua{max-width:400px;margin:60px auto}.sai{color:var(--loi);font-weight:600}
 .buoc{margin:14px 0 0;padding-left:22px;display:grid;gap:10px;max-width:62ch}.buoc li::marker{color:var(--nhan);font-weight:700}
 .mk{position:relative}.mk input{padding-right:64px}
 .mk button{position:absolute;right:4px;bottom:4px;height:36px;padding:0 10px;border:0;background:none;color:var(--nhan);font-size:14px;font-weight:600;cursor:pointer}
@@ -79,6 +80,9 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--nhan);
   <button class="nut dung" id="dung" hidden>Dừng treo</button>
 </div></header>
 
+<section class="o cua" id="cua" hidden><form id="mo-khoa"><h2>Trang riêng</h2><label>Khoá hoặc link riêng<input id="khoa" type="password" autocomplete="current-password" required></label>
+  <small>Link riêng hiện ra khi chạy python treo.py trên máy treo.</small><p class="sai" id="sai" role="alert" hidden>Khoá không đúng.</p><button class="nut chinh">Mở trang</button></form></section>
+
 <main>
   <div class="thiet-lap o">
     <form id="f">
@@ -90,7 +94,7 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--nhan);
       <label>Chỗ treo<select id="map"><option value="">Chỗ nhân vật đang đứng</option></select>
         <small id="goi-y">Ra map cần treo, thoát game rồi bấm bắt đầu. Map xa cần có capsule trong hành trang.</small></label>
       <button class="nut chinh" id="chay">Bắt đầu treo</button>
-      <small>Mật khẩu chỉ giữ trong bộ nhớ của máy này, tắt chương trình là mất.</small>
+      <small>Mật khẩu chỉ giữ trong bộ nhớ của máy chạy treo.py, tắt chương trình là mất.</small>
     </form>
     <div id="dang" hidden><h2>Phiên đang treo</h2><dl id="phien"></dl></div>
   </div>
@@ -131,17 +135,22 @@ const lau=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+' gi
 const gio=t=>new Date(t*1000).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
 const NS='http://www.w3.org/2000/svg',ve=(t,a,c)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(c!=null)e.textContent=c;return e};
 const the=(t,c)=>{const e=document.createElement(t);if(c!=null)e.textContent=c;return e};
-const post=(u,o)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o||{})}).then(r=>r.json());
+const XA=!['127.0.0.1','localhost'].includes(location.hostname); // mở qua Cloudflare: cần khoá, lấy từ phần sau dấu # của link riêng
+if(XA&&location.hash.length>1){localStorage.khoa=location.hash.slice(1);history.replaceState(null,'','/')}
+const goi=(u,o={})=>fetch(u,{...o,headers:{...o.headers,...(XA?{'x-khoa':localStorage.khoa||''}:{})}}).then(r=>{if(XA&&r.status===403){hoiKhoa();throw new Error('khoa')}return r.json()});
+const post=(u,o)=>goi(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o||{})});
+function hoiKhoa(){document.querySelector('main').hidden=true;$('cua').hidden=false;$('sai').hidden=!localStorage.khoa;$('dung').hidden=true;$('den').className='den';$('den').lastChild.textContent='Chưa mở khoá'}
+$('mo-khoa').onsubmit=e=>{e.preventDefault();localStorage.khoa=$('khoa').value.trim().split('#').pop();location.reload()};
 
 for(let i=1;i<15;i++)$('ds').append(new Option('','dragon'+i+'.teamobi.com'));
 for(const i of['host','port','user'])$(i).value=localStorage[i]||$(i).value;
 $('hien').onclick=()=>{const an=$('pass').type==='password';$('pass').type=an?'text':'password';$('hien').textContent=an?'Ẩn':'Hiện';$('hien').setAttribute('aria-label',an?'Ẩn mật khẩu':'Hiện mật khẩu')};
 $('map').onchange=()=>$('goi-y').textContent=$('map').value?'Nhân vật tự đi tới map này và đứng cạnh quái ở giữa map.':'Ra map cần treo, thoát game rồi bấm bắt đầu. Map xa cần có capsule trong hành trang.';
-fetch('/maps').then(r=>r.json()).then(m=>{for(const[h,l]of Object.entries(m)){const g=document.createElement('optgroup');g.label='Đi bộ từ '+h;for(const[i,t]of l)g.append(new Option(t,i));$('map').append(g)}});
+goi('/maps').then(m=>{for(const[h,l]of Object.entries(m)){const g=document.createElement('optgroup');g.label='Đi bộ từ '+h;for(const[i,t]of l)g.append(new Option(t,i));$('map').append(g)}}).catch(()=>{});
 $('f').onsubmit=async e=>{e.preventDefault();$('chay').disabled=true;for(const i of['host','port','user'])localStorage[i]=$(i).value.trim();
-  try{const r=await post('/chay',{host:$('host').value.trim(),port:+$('port').value,user:$('user').value.trim(),pass:$('pass').value,map:$('map').value?+$('map').value:null});if(r.kq!=='ok')bao('Không bắt đầu được: '+r.kq)}catch{}
+  try{const r=await post('/chay',{host:$('host').value.trim(),port:+$('port').value,user:$('user').value.trim(),pass:$('pass').value,map:$('map').value?+$('map').value:null});if(r.kq!=='ok'){bao('Không bắt đầu được: '+r.kq);$('chay').disabled=false;return}}catch{}
   $('chay').disabled=false;await capNhat()};
-$('dung').onclick=async()=>{$('dung').disabled=true;try{await post('/dung')}catch{}await new Promise(r=>setTimeout(r,500));await capNhat();$('dung').disabled=false};
+$('dung').onclick=async()=>{$('dung').disabled=true;try{await post('/dung')}catch{}await new Promise(r=>setTimeout(r,500));$('dung').disabled=false;await capNhat()};
 
 const bao=t=>{$('bao').hidden=!t;if($('bao').textContent!==(t||''))$('bao').textContent=t||''};
 function thanh(o,ds,nguong){if(o.children.length!==ds.length)o.replaceChildren(...ds.map(([ten,,,mau])=>{const d=the('div'),a=the('div'),r=the('div'),i=the('i'),u=the('u');a.append(the('span',ten),the('span'));a.lastChild.className='so';r.className='ranh';i.style.background=mau;u.style.left=nguong*100+'%';u.title='Dưới mức này thì cho ăn đậu';r.append(i,u);d.append(a,r);return d}));
@@ -181,11 +190,14 @@ function bieuDo(){
   $('bd-bang').replaceChildren(...ls.map((p,i)=>{const r=the('tr');r.append(the('td',new Date(p[0]*1000).toLocaleTimeString('vi-VN')),the('td',so(p[1])),the('td',so(v[i])));return r}).reverse())}
 
 async function capNhat(){
-  let s;try{s=await(await fetch('/tt')).json()}catch{$('den').className='den loi';$('den').lastChild.textContent='Mất liên lạc';bao('Chương trình treo.py đã tắt. Chạy lại python treo.py rồi tải lại trang.');return}
+  let s;try{s=await goi('/tt')}catch(e){if(e.message==='khoa')return;$('den').className='den loi';$('den').lastChild.textContent='Mất liên lạc';bao(XA?'Không nối được Cloudflare, đang thử lại.':'Chương trình treo.py đã tắt. Chạy lại python treo.py rồi tải lại trang.');return}
+  const mat=XA&&(s.chua||s.cach>45);if(s.chua)s={nk:[],tin:[]};
   const co=!!(s.nv&&s.map&&s.de);
   document.body.classList.toggle('chay',s.chay);$('den').className='den'+(s.chay?' chay':s.loi?' loi':'');$('den').lastChild.textContent=s.chay?'Đang treo':s.loi?'Đã dừng do lỗi':'Chưa treo';
   document.title=(s.chay?'Đang treo':s.loi?'Dừng do lỗi':'Chưa treo')+' | Treo đệ tử';
-  $('dung').hidden=!s.chay;$('f').hidden=s.chay;$('dang').hidden=!s.chay;bao(s.loi&&!s.chay?s.tt:'');
+  $('dung').hidden=!s.chay;$('f').hidden=s.chay;$('dang').hidden=!s.chay;bao(mat?(s.may?'Máy treo không liên lạc từ '+lau(s.cach)+' trước, số liệu bên dưới là lần cuối nhận được. ':'Máy treo chưa bật. ')+'Kiểm tra máy đó còn chạy python treo.py không.':s.loi&&!s.chay?s.tt:'');
+  if(mat){$('den').className='den loi';$('den').lastChild.textContent='Máy treo chưa nối'}else if(s.cho)$('den').lastChild.textContent='Đang gửi lệnh';
+  $('chay').disabled=!!s.cho;$('dung').disabled=!!s.cho;
   if(s.chay)dong($('phien'),[['Nhân vật',s.nv||'Đang đăng nhập'],['Máy chủ',s.may],['Chỗ treo',s.diem?s.diem.ten+(s.diem.khu!=null?' khu '+s.diem.khu:''):'Chưa xác định'],['Đã treo',lau(s.giay)],['Về lấy đậu',s.chuyen+' lần'],['Capsule',s.capsule?'Có':'Không có']]);
   $('bang').hidden=!co;$('chua').hidden=co||s.chay||s.loi;$('tin-khoi').hidden=!s.nk.length;
   const nk=s.nk.map(x=>{const l=the('li');l.append(the('span',x.slice(0,8)),the('span',x.slice(9)));l.firstChild.className='mo';return l});$('nk').replaceChildren(...nk);
@@ -197,7 +209,7 @@ async function capNhat(){
   thanh($('de-thanh'),[['HP',s.de.hp,s.de.hpmax,'var(--hp)'],['KI',s.de.mp,s.de.mpmax,'var(--ki)'],['Thể lực',s.de.tl,s.de.tlmax,'var(--tl)']],s.nguong);
   $('dau').textContent=so(s.dau);thanh($('su-thanh'),[['HP sư phụ',s.hp[0],s.hp[1],'var(--hp)']],s.nguong)}
 let khoaLs='';
-async function lichSu(ep){try{ls=await(await fetch('/lichsu')).json()}catch{return}const k=ls.length+':'+(ls.length?ls[ls.length-1][0]:0)+':'+$('bd').clientWidth;if(k===khoaLs||!$('bd').clientWidth||(!ep&&$('bd').matches(':hover')))return;khoaLs=k;bieuDo()}
+async function lichSu(ep){try{ls=await goi('/lichsu')}catch{return}const k=ls.length+':'+(ls.length?ls[ls.length-1][0]:0)+':'+$('bd').clientWidth;if(k===khoaLs||!$('bd').clientWidth||(!ep&&$('bd').matches(':hover')))return;khoaLs=k;bieuDo()}
 addEventListener('resize',()=>{khoaMap='';khoaLs='';lichSu(true)});
 (async function vong(){await capNhat();await lichSu();setTimeout(vong,2000)})();
 </script>

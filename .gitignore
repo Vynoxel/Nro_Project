@@ -41,3 +41,6 @@ __pycache__/
 .Config.keep
 .termux_config
 ollama.log
+
+# Khoá trang treo đệ tử trên Cloudflare
+tools/treo-ca-nhan/cloudflare.json
