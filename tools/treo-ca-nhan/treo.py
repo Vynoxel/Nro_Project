@@ -54,14 +54,29 @@ def doc_do(r, fid, fpr):
     return i, sl
 
 
+KIEU = (('h', 'i'), ('B', 'i'), ('h', 'h'), ('B', 'h'))
+
+
 def doc_tui(d):
     """Gói -36: các bản client khác nhau ở cỡ mã / giá trị chỉ số, lấy cách đọc vừa khít độ dài gói."""
-    for fid, fpr in (('h', 'i'), ('B', 'i'), ('h', 'h'), ('B', 'h')):
+    for fid, fpr in KIEU:
         try:
             r = Doc(d); r.b(); t = [doc_do(r, fid, fpr) for _ in range(r.ub())]
             if r.p == len(d): return t, (fid, fpr)
         except (struct.error, ValueError): pass
     raise ValueError('không đọc được túi đồ')
+
+
+def doc_tui_nhan_vat(r):
+    """Túi đồ trong gói nhân vật (-30/0), r đang ở sau tên: đúng cách đọc thì đồ mặc, túi, rương đều hợp lệ. None nếu không đọc được."""
+    p0 = r.p
+    for k in KIEU:
+        try:
+            r.p = p0 + 2 + 8 + 2 + 2 + 1; n = r.ub(); r.p += 2 * n + 8 + 4 + 4   # cờ, sức mạnh, hành tinh, kỹ năng, vàng / ngọc
+            _, tui, _ = [[doc_do(r, *k) for _ in range(r.ub())] for _ in range(3)]
+            if all(o is None or o[0] >= 0 and o[1] >= 0 for o in tui): return tui, k
+        except (struct.error, ValueError): pass
+    return None
 
 
 def duong_di(tu, den):
@@ -84,8 +99,8 @@ class Game:
     def __init__(self, host, port):
         self.sk = socket.create_connection((host, port), timeout=15); self.sk.settimeout(None)
         self.key = None; self.kr = self.kw = 0; self.khoa = threading.Lock(); self.dut = None
-        self.map = None; self.lan_map = 0; self.hp = self.hpmax = 1; self.tui = []; self.kieu = ('h', 'i')
-        self.hanh_tinh = 0; self.ten = ''; self.co_nv = False; self.chet = False; self.sm = 0
+        self.map = None; self.lan_map = 0; self.hp = self.hpmax = 1; self.tui = []; self.co_tui = False; self.kieu = ('h', 'i')
+        self.hanh_tinh = 0; self.ten = ''; self.co_nv = False; self.chet = False
         self.de = None; self.cay = None; self.menu_cay = None; self.capsule = None
         self.captcha = False; self.tin = collections.deque(maxlen=40); self.hop_thoai = None
         self.gui(-27); cmd, d = self._nhan()
@@ -144,12 +159,13 @@ class Game:
             self.map = m; self.lan_map += 1; self.chet = False; self.gui(-39)
         elif cmd == -30:
             s = r.b()
-            if s == 0: r.i(); r.b(); self.hanh_tinh = r.b(); r.h(); self.ten = r.s(); r.b(); r.b(); self.sm = r.q(); self.co_nv = True
+            if s == 0: r.i(); r.b(); self.hanh_tinh = r.b(); r.h(); self.ten = r.s(); self.co_nv = True; t = doc_tui_nhan_vat(r)
             elif s == 5: self.hp = r.q()
+            if s == 0 and t: (self.tui, self.kieu), self.co_tui = t, True
         elif cmd == -42: [r.i() for _ in range(3)]; self.hpmax = max(1, r.q()); r.q(); self.hp = r.q()
         elif cmd == -36:
             s = r.b()
-            if s == 0: self.tui, self.kieu = doc_tui(d)
+            if s == 0: self.tui, self.kieu = doc_tui(d); self.co_tui = True
             elif s == 2:   # chỉ đổi số lượng 1 ô
                 i, sl = r.ub(), r.i()
                 if i < len(self.tui) and self.tui[i]: self.tui[i] = (self.tui[i][0], sl) if sl > 0 else None
@@ -253,7 +269,7 @@ class Treo:
             de = self.xem_de()
             if de['tt'] not in (2, 4): g.gui(-108, b'\x02')   # bảo đệ tử tấn công
             doi = de['hp'] > 0 and any(de[a] < de[a + 'max'] * self.nguong for a in ('hp', 'mp', 'tl')) or g.hp < g.hpmax * self.nguong
-            if not doi: continue
+            if not doi or not g.co_tui: continue   # chưa biết túi có gì thì khoan về nhà
             if g.so(DAU) > 0: self.dung_do(DAU); self.an.append(time.time())
             else:
                 self.ghi('Hết đậu, về nhà lấy'); self.ve_nha(); self.lay_dau(); self.ra_cho_treo()

@@ -49,12 +49,27 @@ function docDo(r, fid, fpr) {
   return [id, sl];
 }
 
+const KIEU = [['h', 'i'], ['ub', 'i'], ['h', 'h'], ['ub', 'h']];
+
 /** Gói -36: các bản client khác nhau ở cỡ mã / giá trị chỉ số, lấy cách đọc vừa khít độ dài gói. */
 export function docTui(d) {
-  for (const k of [['h', 'i'], ['ub', 'i'], ['h', 'h'], ['ub', 'h']]) {
+  for (const k of KIEU) {
     try { const r = new Doc(d); r.b(); const t = r.lap(r.ub(), () => docDo(r, ...k)); if (r.p === d.length) return [t, k]; } catch { /* thử cách khác */ }
   }
   throw new Error('không đọc được túi đồ');
+}
+
+/** Túi đồ nằm trong gói nhân vật (-30/0), r đang ở sau tên: đúng cách đọc thì đồ mặc, túi, rương đều hợp lệ. null nếu không đọc được. */
+export function docTuiNhanVat(r) {
+  const p0 = r.p;
+  for (const k of KIEU) {
+    try {
+      r.p = p0 + 2 + 8 + 2 + 2 + 1; r.p += 2 * r.ub(); r.p += 8 + 4 + 4; // cờ, sức mạnh, hành tinh, kỹ năng, vàng / ngọc
+      const [, tui] = r.lap(3, () => r.lap(r.ub(), () => { const o = docDo(r, ...k); if (o && (o[0] < 0 || o[1] < 0)) throw new RangeError(); return o; }));
+      return [tui, k];
+    } catch { /* thử cách khác */ }
+  }
+  return null;
 }
 
 /** Danh sách map phải qua khi đi bộ bằng cổng, null nếu không tới được. */
@@ -73,7 +88,7 @@ export const dsMap = () => Object.fromEntries([21, 22, 23].map(h => [MAPS[h].ten
 /** 1 kết nối: gửi / nhận gói và giữ trạng thái đọc được. */
 class Game {
   cacGoi = []; goiHong = null; daTai = new Set();
-  key = null; kr = 0; kw = 0; dut = null; map = null; lanMap = 0; hp = 1; hpmax = 1; tui = []; kieu = ['h', 'i']; hanhTinh = 0; ten = ''; coNv = false; chet = false;
+  key = null; kr = 0; kw = 0; dut = null; map = null; lanMap = 0; hp = 1; hpmax = 1; tui = []; coTui = false; kieu = ['h', 'i']; hanhTinh = 0; ten = ''; coNv = false; chet = false;
   de = null; cay = null; menuCay = null; capsule = null; captcha = false; tin = []; hopThoai = null; dem = new Uint8Array(0);
 
   async noi(host, port) {
@@ -132,11 +147,11 @@ class Game {
       this.map = m; this.lanMap++; this.chet = false; this.gui(-39);
     } else if (cmd === -30) {
       const s = r.b();
-      if (s === 0) { r.i(); r.b(); this.hanhTinh = r.b(); r.h(); this.ten = r.s(); this.coNv = true; } else if (s === 5) this.hp = r.q();
+      if (s === 0) { r.i(); r.b(); this.hanhTinh = r.b(); r.h(); this.ten = r.s(); this.coNv = true; const t = docTuiNhanVat(r); if (t) { [this.tui, this.kieu] = t; this.coTui = true; } } else if (s === 5) this.hp = r.q();
     } else if (cmd === -42) { r.p += 12; this.hpmax = Math.max(1, r.q()); r.q(); this.hp = r.q(); }
     else if (cmd === -36) {
       const s = r.b();
-      if (s === 0) [this.tui, this.kieu] = docTui(d);
+      if (s === 0) { [this.tui, this.kieu] = docTui(d); this.coTui = true; }
       else if (s === 2) { const i = r.ub(), sl = r.i(); if (this.tui[i]) this.tui[i] = sl > 0 ? [this.tui[i][0], sl] : null; } // chỉ đổi số lượng 1 ô
     }
     else if (cmd === -107) {
@@ -234,7 +249,7 @@ export class Treo {
       if (g.map.id !== p.diem.id) await this.raChoTreo();
       const de = await this.xemDe(); if (![2, 4].includes(de.tt)) g.gui(-108, goi('b', 2)); // bảo đệ tử tấn công
       const doi = (de.hp > 0 && ['hp', 'mp', 'tl'].some(a => de[a] < de[a + 'max'] * cf.nguong)) || g.hp < g.hpmax * cf.nguong;
-      if (!doi) continue;
+      if (!doi || !g.coTui) continue; // chưa biết túi có gì thì khoan về nhà
       if (g.so(DAU) > 0) { this.dungDo(DAU); p.an++; p.anCuoi = Date.now(); p.anDau ||= p.anCuoi; }
       else { this.ghi('Hết đậu, về nhà lấy'); await this.denMap(g.nha(), MAPS[g.nha()].ten); p.chuyen++; await this.layDau(); await this.raChoTreo(); }
     }

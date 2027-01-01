@@ -3155,3 +3155,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Treo đệ tử: đọc gói -36 loại 2 (chỉ đổi số lượng 1 ô) của máy chủ TeaMobi, trước đó số đậu đứng yên nên hết đậu không về nhà lấy.
 - Treo đệ tử: chọn mức cho ăn đậu, tự dừng theo giờ / sức mạnh đệ tử, ước tính đậu còn đủ bao lâu; vào lại bị từ chối (trừ sai mật khẩu, bị khoá) thì thử lại 3 lần.
 - Treo đệ tử (Cloudflare): đưa bản mới lên thì phiên đang treo tự khởi động lại và vào game lại (khi đã chọn Tự vào lại, hoặc đang không treo).
+- Treo đệ tử: đọc túi đồ ngay trong gói nhân vật lúc vào game (TeaMobi không gửi riêng), chưa biết túi có gì thì không về nhà lấy đậu.
