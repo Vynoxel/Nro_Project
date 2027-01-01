@@ -3153,3 +3153,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Treo đệ tử (Cloudflare): máy chủ không cho vào map ngay thì tải đủ dữ liệu như client mới cài rồi xin vào lại; ghi lại các gói lúc đăng nhập để chẩn đoán.
 - Treo đệ tử: gửi thêm gói tải xong (-38) sau khi nhận đủ dữ liệu như client 2.4.6, thiếu gói này máy chủ TeaMobi không gửi nhân vật.
 - Treo đệ tử: đọc gói -36 loại 2 (chỉ đổi số lượng 1 ô) của máy chủ TeaMobi, trước đó số đậu đứng yên nên hết đậu không về nhà lấy.
+- Treo đệ tử: chọn mức cho ăn đậu, tự dừng theo giờ / sức mạnh đệ tử, ước tính đậu còn đủ bao lâu; vào lại bị từ chối (trừ sai mật khẩu, bị khoá) thì thử lại 3 lần.

@@ -3,13 +3,15 @@ import { connect } from 'cloudflare:sockets';
 import mapsText from './maps.json';
 
 export const MAPS = JSON.parse(mapsText);
-const PHIEN_BAN = 'j2me|2.4.6', NGUONG = 0.2, NPC_DAU_THAN = 4;
+const PHIEN_BAN = 'j2me|2.4.6', NPC_DAU_THAN = 4;
 const GOI_LON = new Set([-32, -66, -74, 11, -67, -87, 66, 12]); // gói có độ dài 3 byte
 const DAU = [13, 60, 61, 62, 63, 64, 65, 352, 523, 595, 1715], CAPSULE = [194, 193];
 const utf = new TextEncoder(), giai = new TextDecoder();
 const gio = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(11, 19); // giờ Việt Nam
 
 export class Dung extends Error {} // dừng hẳn, báo lý do
+class Xong extends Dung {} // tới mốc tự dừng, không phải lỗi
+class TuChoi extends Error {} // máy chủ không cho vào (thông báo của game)
 class RotMang extends Error {} // đang chơi thì mất kết nối
 class KhongNoi extends Error {} // chưa nối được tới máy chủ (bảo trì, mạng)
 
@@ -161,13 +163,13 @@ class Game {
 export class Treo {
   chay = true; loi = false; dungLai = false; nk = []; ls = []; g = null;
 
-  /** p: phần cần giữ để treo tiếp sau khi Cloudflare khởi động lại {batDau, sm0, diem, chuyen}. */
-  constructor(cf, p, doi) { this.cf = cf; this.may = `${cf.host}:${cf.port}`; this.p = p || { batDau: Date.now(), sm0: null, diem: null, chuyen: 0 }; this.doi = doi; }
+  /** p: phần cần giữ để treo tiếp sau khi Cloudflare khởi động lại {batDau, sm0, diem, chuyen, an, anDau, anCuoi}. */
+  constructor(cf, p, doi) { this.cf = cf; this.may = `${cf.host}:${cf.port}`; this.p = p || { batDau: Date.now(), sm0: null, diem: null, chuyen: 0, an: 0, anDau: 0, anCuoi: 0 }; this.nguong = cf.nguong; this.doi = doi; }
 
   ghi(s) { this.tt = s; this.nk.unshift(gio() + ' ' + s); this.nk.length = Math.min(this.nk.length, 60); this.doi(); }
 
   async bat(cho = 0) {
-    let thu = 0;
+    let thu = 0, tuChoi = 0;
     try {
       if (cho) { this.ghi(`Cloudflare vừa khởi động lại, ${cho} giây nữa tự vào game lại`); await this.ngu(cho, false); }
       for (;;) {
@@ -176,13 +178,15 @@ export class Treo {
           if (e instanceof KhongNoi && this.p.diem && ++thu <= 60) this.ghi(`Chưa nối được máy chủ (${e.message}), thử lại sau 60 giây`);
           // vừa vào lại đã rớt: có thể chủ tài khoản đang chơi, không tranh nhau đăng nhập
           else if (e instanceof RotMang && this.p.diem && Date.now() - luc > 180000) { thu = 0; this.ghi(`Mất kết nối (${e.message}), 60 giây nữa vào lại`); }
+          // vào lại sau khi rớt: phiên cũ có thể chưa thoát hẳn; sai mật khẩu / bị khoá thì không thử nữa
+          else if (e instanceof TuChoi && this.p.diem && !/mật khẩu|khoá|khóa|chính xác/i.test(e.message) && ++tuChoi <= 3) this.ghi(`${e.message}. Thử lại sau 60 giây (${tuChoi}/3)`);
           else throw e;
           this.g.dong(); await this.ngu(60, false);
         }
       }
     } catch (e) {
-      this.loi = !this.dungLai; this.chay = false; this.cf = null; this.g?.dong();
-      this.ghi('Đã dừng: ' + (e instanceof RotMang || e instanceof KhongNoi ? 'mất kết nối, ' : e instanceof Dung ? '' : 'lỗi ') + e.message
+      this.loi = !this.dungLai && !(e instanceof Xong); this.chay = false; this.cf = null; this.g?.dong();
+      this.ghi('Đã dừng: ' + (e instanceof RotMang || e instanceof KhongNoi ? 'mất kết nối, ' : e instanceof Dung || e instanceof TuChoi ? '' : 'lỗi ') + e.message
         + (e instanceof RotMang && !this.g.coNv ? ` ngay sau khi gửi đăng nhập (gói cuối nhận được: ${this.g.cacGoi.slice(-6).join(', ')})` : ''));
     }
   }
@@ -209,7 +213,8 @@ export class Treo {
       g.gui(-87); for (const x of [6, 7, 8]) g.gui(-28, goi('b', x));
       await this.cho(() => xong() || ['data', 6, 7, 8].every(x => g.daTai.has(x)), 25); g.xinVao(); await this.cho(xong, 15);
     }
-    if (!g.map || !g.coNv) throw new Dung(`không vào được game. ${g.hopThoai || `Đã qua đăng nhập nhưng ${g.goiHong ? `không đọc được gói ${g.goiHong.cmd}` : 'máy chủ không gửi dữ liệu nhân vật'}`}`);
+    if (g.hopThoai && !g.coNv) throw new TuChoi(`không vào được game. ${g.hopThoai}`);
+    if (!g.map || !g.coNv) throw new TuChoi(`không vào được game. Đã qua đăng nhập nhưng ${g.goiHong ? `không đọc được gói ${g.goiHong.cmd}` : 'máy chủ không gửi dữ liệu nhân vật'}`);
     this.ghi(`Đã vào game: ${g.ten}, ${g.map.ten} khu ${g.map.khu}`); await this.ngu(1); await this.xemDe(true);
     if (!p.diem) { // lần đầu: chốt chỗ treo
       const m = g.map; p.sm0 = g.de.sm;
@@ -219,6 +224,8 @@ export class Treo {
     await this.raChoTreo();
     for (;;) {
       await this.ngu(3);
+      if (cf.dungGio && Date.now() - p.batDau >= cf.dungGio * 3600e3) throw new Xong(`đã treo đủ ${cf.dungGio} giờ`);
+      if (cf.dungSm && g.de.sm >= cf.dungSm * 1e6) throw new Xong(`đệ tử đã đạt ${cf.dungSm.toLocaleString('vi-VN')} triệu sức mạnh`);
       if (g.chet) {
         this.ghi('Sư phụ bị hạ, về nhà'); const n = g.lanMap; g.gui(-15);
         if (!await this.cho(() => g.lanMap > n, 15)) throw new Dung('không về nhà được sau khi bị hạ');
@@ -226,9 +233,9 @@ export class Treo {
       }
       if (g.map.id !== p.diem.id) await this.raChoTreo();
       const de = await this.xemDe(); if (![2, 4].includes(de.tt)) g.gui(-108, goi('b', 2)); // bảo đệ tử tấn công
-      const doi = (de.hp > 0 && ['hp', 'mp', 'tl'].some(a => de[a] < de[a + 'max'] * NGUONG)) || g.hp < g.hpmax * NGUONG;
+      const doi = (de.hp > 0 && ['hp', 'mp', 'tl'].some(a => de[a] < de[a + 'max'] * cf.nguong)) || g.hp < g.hpmax * cf.nguong;
       if (!doi) continue;
-      if (g.so(DAU) > 0) this.dungDo(DAU);
+      if (g.so(DAU) > 0) { this.dungDo(DAU); p.an++; p.anCuoi = Date.now(); p.anDau ||= p.anCuoi; }
       else { this.ghi('Hết đậu, về nhà lấy'); await this.denMap(g.nha(), MAPS[g.nha()].ten); p.chuyen++; await this.layDau(); await this.raChoTreo(); }
     }
   }
@@ -319,7 +326,9 @@ export class Treo {
   trangThai() {
     const { g, p } = this, m = g?.map, de = g?.de || null;
     return { chay: this.chay, loi: this.loi, tt: this.tt || '', nk: this.nk, giay: this.chay ? Math.floor((Date.now() - p.batDau) / 1000) : 0, chuyen: p.chuyen, may: this.may,
-      nv: g?.ten || null, hp: g && [g.hp, g.hpmax], dau: g && g.so(DAU), capsule: !!g && g.so(CAPSULE) > 0, de, nguong: NGUONG, tang: de && p.sm0 !== null ? de.sm - p.sm0 : 0, tin: g?.tin || [],
+      nv: g?.ten || null, hp: g && [g.hp, g.hpmax], dau: g && g.so(DAU), capsule: !!g && g.so(CAPSULE) > 0, de, nguong: this.nguong, an: p.an,
+      // số đậu còn lại đủ cho bao nhiêu giây, tính theo nhịp ăn từ đầu phiên
+      duDau: g && p.an >= 3 ? Math.round((p.anCuoi - p.anDau) / 1000 / (p.an - 1) * g.so(DAU)) : null, tang: de && p.sm0 !== null ? de.sm - p.sm0 : 0, tin: g?.tin || [],
       map: m ? { id: m.id, ten: m.ten, khu: m.khu, x: m.x, y: m.y, quai: m.quai, cong: m.cong.map(c => [c[0], c[1], c[2], c[3], c[6]]) } : null, diem: p.diem,
       chanDoan: g && { goi: g.cacGoi, hong: g.goiHong } };
   }

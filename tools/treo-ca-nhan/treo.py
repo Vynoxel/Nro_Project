@@ -7,7 +7,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PHIEN_BAN = 'j2me|2.4.6'
 WEB_PORT = 8123
-NGUONG = 0.2        # HP / KI / thể lực đệ dưới mức này thì cho ăn đậu
 GOI_LON = {-32, -66, -74, 11, -67, -87, 66, 12}   # gói có độ dài 3 byte
 DAU = {13, 60, 61, 62, 63, 64, 65, 352, 523, 595, 1715}
 CAPSULE = (194, 193)
@@ -18,6 +17,10 @@ with open(os.path.join(THU_MUC, 'maps.json'), encoding='utf-8') as _f: MAPS = {i
 
 class Dung(Exception):
     """Dừng hẳn, báo lý do cho chủ tài khoản."""
+
+
+class Xong(Dung):
+    """Tới mốc tự dừng, không phải lỗi."""
 
 
 class MatKetNoi(Exception):
@@ -177,7 +180,7 @@ class Game:
 class Treo:
     def __init__(self):
         self.luong = None; self.g = None; self.dung = threading.Event()
-        self.tt = 'Chưa chạy'; self.nk = collections.deque(maxlen=60); self.bat_dau = self.sm0 = None; self.diem = None; self.chuyen = 0; self.loi = False; self.may = ''
+        self.tt = 'Chưa chạy'; self.nk = collections.deque(maxlen=60); self.bat_dau = self.sm0 = None; self.diem = None; self.chuyen = 0; self.loi = False; self.may = ''; self.nguong = 0.2; self.an = []
         self.ls = collections.deque(maxlen=5760)   # [giây, sức mạnh đệ], 15 giây 1 mốc: đủ 24 giờ
 
     def ghi(self, s):
@@ -185,7 +188,7 @@ class Treo:
 
     def chay(self, cf):
         if self.luong and self.luong.is_alive(): return 'Đang treo rồi'
-        self.dung.clear(); self.diem = None; self.sm0 = None; self.chuyen = 0; self.bat_dau = time.time(); self.loi = False; self.ls.clear(); self.may = '%s:%d' % (cf['host'], cf['port'])
+        self.dung.clear(); self.diem = None; self.sm0 = None; self.chuyen = 0; self.bat_dau = time.time(); self.loi = False; self.an = []; self.nguong = cf['nguong']; self.ls.clear(); self.may = '%s:%d' % (cf['host'], cf['port'])
         self.luong = threading.Thread(target=self._chay, args=(cf,), daemon=True); self.luong.start(); return 'ok'
 
     def _chay(self, cf):
@@ -197,7 +200,7 @@ class Treo:
                     # vừa vào lại đã rớt: có thể chủ tài khoản đang chơi, không tranh nhau đăng nhập
                     if self.diem is None or time.time() - luc < 180: raise Dung('Mất kết nối: %s' % e)
                     self.ghi('Mất kết nối (%s), 60 giây nữa vào lại' % e); self._dong(); self.ngu(60, False)
-        except Dung as e: self.loi = not self.dung.is_set(); self.ghi('Đã dừng: %s' % e)
+        except Dung as e: self.loi = not self.dung.is_set() and not isinstance(e, Xong); self.ghi('Đã dừng: %s' % e)
         except Exception as e: self.loi = True; self.ghi('Đã dừng do lỗi: %s: %s' % (type(e).__name__, e))
         finally: self._dong(); cf.clear()
 
@@ -240,6 +243,8 @@ class Treo:
         self.ra_cho_treo()
         while True:
             self.ngu(3)
+            if cf['dungGio'] and time.time() - self.bat_dau >= cf['dungGio'] * 3600: raise Xong('đã treo đủ %g giờ' % cf['dungGio'])
+            if cf['dungSm'] and g.de['sm'] >= cf['dungSm'] * 1e6: raise Xong('đệ tử đã đạt %g triệu sức mạnh' % cf['dungSm'])
             if g.chet:
                 self.ghi('Sư phụ bị hạ, về nhà'); n = g.lan_map; g.gui(-15)
                 if not self.cho(lambda: g.lan_map > n, 15): raise Dung('không về nhà được sau khi bị hạ')
@@ -247,9 +252,9 @@ class Treo:
             if g.map['id'] != self.diem['id']: self.ra_cho_treo()
             de = self.xem_de()
             if de['tt'] not in (2, 4): g.gui(-108, b'\x02')   # bảo đệ tử tấn công
-            doi = de['hp'] > 0 and any(de[a] < de[a + 'max'] * NGUONG for a in ('hp', 'mp', 'tl')) or g.hp < g.hpmax * NGUONG
+            doi = de['hp'] > 0 and any(de[a] < de[a + 'max'] * self.nguong for a in ('hp', 'mp', 'tl')) or g.hp < g.hpmax * self.nguong
             if not doi: continue
-            if g.so(DAU) > 0: self.dung_do(DAU)
+            if g.so(DAU) > 0: self.dung_do(DAU); self.an.append(time.time())
             else:
                 self.ghi('Hết đậu, về nhà lấy'); self.ve_nha(); self.lay_dau(); self.ra_cho_treo()
 
@@ -339,7 +344,8 @@ class Treo:
     def trang_thai(self):
         g, chay = self.g, bool(self.luong and self.luong.is_alive()); m, de = g and g.map, g and g.de
         return dict(chay=chay, loi=self.loi, tt=self.tt, nk=list(self.nk), giay=int(time.time() - self.bat_dau) if chay else 0, chuyen=self.chuyen, may=self.may,
-                    nv=g and g.ten, hp=g and [g.hp, g.hpmax], dau=g and g.so(DAU), capsule=bool(g and g.so(CAPSULE)), de=de, nguong=NGUONG,
+                    nv=g and g.ten, hp=g and [g.hp, g.hpmax], dau=g and g.so(DAU), capsule=bool(g and g.so(CAPSULE)), de=de, nguong=self.nguong, an=len(self.an),
+                    duDau=int((self.an[-1] - self.an[0]) / (len(self.an) - 1) * g.so(DAU)) if g and len(self.an) >= 3 else None,
                     tang=de['sm'] - self.sm0 if de and self.sm0 is not None else 0, tin=list(g.tin)[::-1] if g else [],
                     map=m and dict(id=m['id'], ten=m['ten'], khu=m['khu'], x=m['x'], y=m['y'], quai=m['quai'], cong=[[c[0], c[1], c[2], c[3], c[6]] for c in m['cong']]),
                     diem=self.diem)
@@ -361,6 +367,8 @@ def bat_dau(o):
     """Kiểm tra thiết lập từ trang web rồi treo. Trả 'ok' hoặc lý do."""
     try:
         cf = dict(host=str(o['host']), port=int(o['port']), user=str(o['user']), map=None if o['map'] is None else int(o['map'])); cf['pass'] = str(o['pass'])
+        cf.update(nguong=float(o.get('nguong') or 0.2), dungGio=float(o.get('dungGio') or 0), dungSm=float(o.get('dungSm') or 0))
+        if not (0.05 <= cf['nguong'] <= 0.9 and cf['dungGio'] >= 0 and cf['dungSm'] >= 0): raise ValueError
         if cf['map'] is not None and cf['map'] not in MAPS: raise ValueError
     except (KeyError, TypeError, ValueError): return 'thiếu hoặc sai thông tin'
     return TREO.chay(cf)

@@ -20,7 +20,7 @@ https://nro-treo.dov77471.workers.dev, nguồn ở `cloudflare/treo` (`bot.js` l
 - Đưa bản mới lên (`deploy.sh`) sẽ khởi động lại phiên đang treo.
 
 ## Nó làm gì
-- Đứng ở chỗ treo, bảo đệ tử tấn công. HP / KI / thể lực đệ (hoặc HP sư phụ) dưới 20% thì ăn đậu.
+- Đứng ở chỗ treo, bảo đệ tử tấn công. HP / KI / thể lực đệ (hoặc HP sư phụ) dưới mức đã chọn (mặc định 20%) thì ăn đậu.
 - Hết đậu thì về nhà thu hoạch cây đậu thần, đợi cây ra ít nhất nửa cây rồi quay lại đúng map, khu, vị trí cũ. Không bấm mục tốn ngọc.
 - Map đi bộ được từ nhà thì đi bộ. Map xa cần Capsule (193 / 194) trong hành trang.
   Tới map xa trước, thoát game, rồi chọn "Chỗ nhân vật đang đứng".
@@ -28,6 +28,7 @@ https://nro-treo.dov77471.workers.dev, nguồn ở `cloudflare/treo` (`bot.js` l
 - Sư phụ bị hạ: về nhà, lấy đậu, quay lại.
 
 ## Khi nào tự dừng
+- Tới mốc đã chọn: đủ số giờ, hoặc đệ tử đạt sức mạnh (triệu).
 - Game hiện captcha: vào game nhập captcha, xong bấm Bắt đầu lại.
 - Sai mật khẩu, nhân vật chưa có đệ tử, cây đậu đang nâng cấp.
 - Rớt mạng: 60 giây sau vào lại; vừa vào lại chưa được 3 phút đã rớt thì dừng hẳn.

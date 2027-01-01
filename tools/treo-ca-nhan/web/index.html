@@ -39,6 +39,7 @@ form{display:grid;gap:14px}
 label{display:grid;gap:5px;font-weight:600;font-size:14px}
 input,select{width:100%;min-height:44px;padding:8px 12px;font-weight:400;font-size:16px;border:1px solid var(--vien);border-radius:8px;background:var(--nen)}
 .cua{width:min(400px,100% - 28px);margin:40px auto}.sai{color:var(--loi);font-weight:600}
+.doi{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 .khac{display:grid;grid-template-columns:1fr 92px;gap:10px}
 .nho{display:flex;gap:10px;align-items:flex-start}.nho input{width:20px;min-height:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--cam)}.nho small{display:block;margin-top:2px}
 .buoc{margin:14px 0 0;padding-left:22px;display:grid;gap:10px;max-width:62ch}.buoc li::marker{color:var(--nhan);font-weight:700}
@@ -99,6 +100,11 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--nhan);
       <label class="mk">Mật khẩu<input id="pass" type="password" autocomplete="current-password" required><button type="button" id="hien" aria-label="Hiện mật khẩu">Hiện</button></label>
       <label>Chỗ treo<select id="map"><option value="">Chỗ nhân vật đang đứng</option></select>
         <small id="goi-y">Ra map cần treo, thoát game rồi bấm bắt đầu. Map xa cần có capsule trong hành trang.</small></label>
+      <div class="doi">
+        <label>Cho ăn đậu khi dưới<select id="nguong"><option value="0.1">10%</option><option value="0.2" selected>20%</option><option value="0.3">30%</option><option value="0.4">40%</option><option value="0.5">50%</option></select></label>
+        <label>Tự dừng<select id="kieu-dung"><option value="">Không</option><option value="gio">Theo giờ</option><option value="sm">Theo sức mạnh</option></select></label>
+      </div>
+      <label id="o-moc" hidden><span id="ten-moc"></span><input id="moc" type="number" inputmode="decimal" min="0.1" step="any"></label>
       <label class="nho" id="o-nho" hidden><input type="checkbox" id="nho"><span>Tự vào lại khi Cloudflare khởi động lại<small>Mật khẩu được lưu trên Cloudflare của bạn tới khi dừng treo.</small></span></label>
       <button class="nut chinh" id="chay">Bắt đầu treo</button>
       <small id="giu">Mật khẩu chỉ giữ trong bộ nhớ của máy này, tắt chương trình là mất.</small>
@@ -108,7 +114,7 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--nhan);
 
   <div class="cot">
     <section class="o" id="chua"><h2>Chưa có phiên treo nào</h2><p class="mo">Bấm Bắt đầu treo, chương trình sẽ làm các việc sau và hiện tình trạng đệ tử ở đây.</p>
-      <ol class="buoc"><li>Đăng nhập, đưa nhân vật tới chỗ treo và bảo đệ tử tấn công.</li><li>Cho ăn đậu khi HP, KI hoặc thể lực của đệ tử xuống dưới 20%.</li><li>Hết đậu thì về nhà thu hoạch cây đậu thần, rồi quay lại đúng chỗ cũ.</li><li>Gặp captcha thì dừng. Vào game nhập captcha xong, quay lại đây bấm bắt đầu.</li></ol></section>
+      <ol class="buoc"><li>Đăng nhập, đưa nhân vật tới chỗ treo và bảo đệ tử tấn công.</li><li>Cho ăn đậu khi HP, KI hoặc thể lực của đệ tử xuống dưới mức đã chọn.</li><li>Hết đậu thì về nhà thu hoạch cây đậu thần, rồi quay lại đúng chỗ cũ.</li><li>Gặp captcha thì dừng. Vào game nhập captcha xong, quay lại đây bấm bắt đầu.</li></ol></section>
     <div class="cot" id="bang" hidden>
       <section class="o map"><p class="viec" id="tt"></p><div id="so-do"></div>
         <div class="chu-giai">
@@ -121,7 +127,7 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--nhan);
           <p class="lon so" id="de-sm"></p><p class="tang so"><span>Tăng <b id="tang"></b></span><span>Mỗi giờ <b id="moi-gio"></b></span></p>
           <div class="thanh" id="de-thanh"></div></section>
         <section class="o"><h2>Sư phụ và đậu thần</h2>
-          <div class="dau-con"><img src="/dau.png" alt=""><div><p class="lon so" id="dau"></p><p class="mo">viên đậu trong hành trang</p></div></div>
+          <div class="dau-con"><img src="/dau.png" alt=""><div><p class="lon so" id="dau"></p><p class="mo" id="dau-chu"></p></div></div>
           <div class="thanh" id="su-thanh"></div></section>
       </div>
       <section class="o"><h2>Sức mạnh đệ tử tăng trong phiên</h2><div class="bd" id="bd"></div>
@@ -156,14 +162,15 @@ const tenSv=i=>isNaN(i)?i:'Vũ trụ '+i;
 for(const i in SV)$('sv').append(new Option(tenSv(i),i));$('sv').append(new Option('Máy chủ khác','khac'));
 const tenMay=m=>{const i=Object.keys(SV).find(i=>SV[i]===m);return i?tenSv(i):m};
 const doiSv=()=>{const k=$('sv').value==='khac';$('khac').hidden=!k;$('host').required=$('port').required=k};$('sv').onchange=doiSv;
-for(const i of['sv','host','port','user'])$(i).value=localStorage[i]||$(i).value;
-doiSv();
+const doiMoc=()=>{const k=$('kieu-dung').value;$('o-moc').hidden=!k;$('moc').required=!!k;$('ten-moc').textContent=k==='gio'?'Số giờ treo':'Sức mạnh đệ tử (triệu)'};$('kieu-dung').onchange=()=>{$('moc').value='';doiMoc()};
+const NHO=['sv','host','port','user','nguong','kieu-dung','moc'];for(const i of NHO)$(i).value=localStorage[i]||$(i).value;
+doiSv();doiMoc();
 $('hien').onclick=()=>{const an=$('pass').type==='password';$('pass').type=an?'text':'password';$('hien').textContent=an?'Ẩn':'Hiện';$('hien').setAttribute('aria-label',an?'Ẩn mật khẩu':'Hiện mật khẩu')};
 $('map').onchange=()=>$('goi-y').textContent=$('map').value?'Nhân vật tự đi tới map này và đứng cạnh quái ở giữa map.':'Ra map cần treo, thoát game rồi bấm bắt đầu. Map xa cần có capsule trong hành trang.';
 goi('/maps').then(m=>{for(const[h,l]of Object.entries(m)){const g=document.createElement('optgroup');g.label='Đi bộ từ '+h;for(const[i,t]of l)g.append(new Option(t,i));$('map').append(g)}}).catch(()=>{});
-$('f').onsubmit=async e=>{e.preventDefault();$('chay').disabled=true;for(const i of['sv','host','port','user'])localStorage[i]=$(i).value.trim();
+$('f').onsubmit=async e=>{e.preventDefault();$('chay').disabled=true;for(const i of NHO)localStorage[i]=$(i).value.trim();
   const[host,port]=(SV[$('sv').value]||$('host').value.trim()+':'+$('port').value).split(':');
-  try{const r=await post('/chay',{host,port:+port,user:$('user').value.trim(),pass:$('pass').value,map:$('map').value?+$('map').value:null,nho:XA&&$('nho').checked});if(r.kq!=='ok'){bao('Không bắt đầu được: '+r.kq);$('chay').disabled=false;return}}catch{}
+  try{const r=await post('/chay',{host,port:+port,user:$('user').value.trim(),pass:$('pass').value,map:$('map').value?+$('map').value:null,nho:XA&&$('nho').checked,nguong:+$('nguong').value,dungGio:$('kieu-dung').value==='gio'?+$('moc').value:0,dungSm:$('kieu-dung').value==='sm'?+$('moc').value:0});if(r.kq!=='ok'){bao('Không bắt đầu được: '+r.kq);$('chay').disabled=false;return}}catch{}
   $('chay').disabled=false;await capNhat()};
 $('dung').onclick=async()=>{$('dung').disabled=true;try{await post('/dung')}catch{}await new Promise(r=>setTimeout(r,500));$('dung').disabled=false;await capNhat()};
 
@@ -210,7 +217,7 @@ async function capNhat(){
   document.body.classList.toggle('chay',s.chay);$('den').className='den'+(s.chay?' chay':s.loi?' loi':'');$('den').lastChild.textContent=s.chay?'Đang treo':s.loi?'Đã dừng do lỗi':'Chưa treo';
   document.title=(s.chay?'Đang treo':s.loi?'Dừng do lỗi':'Chưa treo')+' | Treo đệ tử';
   $('dung').hidden=!s.chay;$('f').hidden=s.chay;$('dang').hidden=!s.chay;bao(s.loi&&!s.chay?s.tt:'');
-  if(s.chay)dong($('phien'),[['Nhân vật',s.nv||'Đang đăng nhập'],['Máy chủ',tenMay(s.may)],['Chỗ treo',s.diem?s.diem.ten+(s.diem.khu!=null?' khu '+s.diem.khu:''):'Chưa xác định'],['Đã treo',lau(s.giay)],['Về lấy đậu',s.chuyen+' lần'],['Capsule',s.capsule?'Có':'Không có']]);
+  if(s.chay)dong($('phien'),[['Nhân vật',s.nv||'Đang đăng nhập'],['Máy chủ',tenMay(s.may)],['Chỗ treo',s.diem?s.diem.ten+(s.diem.khu!=null?' khu '+s.diem.khu:''):'Chưa xác định'],['Đã treo',lau(s.giay)],['Đệ đã ăn',so(s.an)+' viên đậu'],['Về lấy đậu',s.chuyen+' lần'],['Capsule',s.capsule?'Có':'Không có']]);
   $('bang').hidden=!co;$('chua').hidden=co||s.chay||s.loi;$('tin-khoi').hidden=!s.nk.length;
   const nk=s.nk.map(x=>{const l=the('li');l.append(the('span',x.slice(0,8)),the('span',x.slice(9)));l.firstChild.className='mo';return l});$('nk').replaceChildren(...nk);
   $('tin').replaceChildren(...(s.tin.length?s.tin:['Chưa có tin nào.']).map(x=>the('li',x)));
@@ -219,7 +226,7 @@ async function capNhat(){
   $('de-ten').textContent='Đệ tử '+s.de.ten.replace(/^\$/,'');$('de-cap').textContent=s.de.hp<=0?'Đang bị hạ, chờ hồi sinh':s.de.cap;$('de-sm').textContent=so(s.de.sm);$('tang').textContent=so(s.tang);
   const q=ls.length>1?ls[ls.length-1][0]-ls[0][0]:0;$('moi-gio').textContent=q>=60?gon((ls[ls.length-1][1]-ls[0][1])/q*3600):'đang tính';
   thanh($('de-thanh'),[['HP',s.de.hp,s.de.hpmax,'var(--hp)'],['KI',s.de.mp,s.de.mpmax,'var(--ki)'],['Thể lực',s.de.tl,s.de.tlmax,'var(--tl)']],s.nguong);
-  $('dau').textContent=so(s.dau);thanh($('su-thanh'),[['HP sư phụ',s.hp[0],s.hp[1],'var(--hp)']],s.nguong)}
+  $('dau').textContent=so(s.dau);$('dau-chu').textContent='viên đậu trong hành trang'+(s.duDau!=null&&s.dau?', đủ khoảng '+lau(s.duDau):'');thanh($('su-thanh'),[['HP sư phụ',s.hp[0],s.hp[1],'var(--hp)']],s.nguong)}
 let khoaLs='';
 async function lichSu(ep){try{ls=await goi('/lichsu')}catch{return}const k=ls.length+':'+(ls.length?ls[ls.length-1][0]:0)+':'+$('bd').clientWidth;if(k===khoaLs||!$('bd').clientWidth||(!ep&&$('bd').matches(':hover')))return;khoaLs=k;bieuDo()}
 addEventListener('resize',()=>{khoaMap='';khoaLs='';lichSu(true)});

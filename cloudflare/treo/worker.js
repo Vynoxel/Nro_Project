@@ -37,7 +37,7 @@ export class May extends DurableObject {
       const s = await ctx.storage.get(['phien', 'cf', 'tt', 'ls']), phien = s.get('phien');
       this.cu = { tt: s.get('tt'), ls: s.get('ls') || [] };
       if (!phien) return;
-      if (s.get('cf')) return this.bat(s.get('cf'), phien, 30);
+      if (s.get('cf')) return this.bat({ nguong: 0.2, ...s.get('cf') }, { an: 0, anDau: 0, anCuoi: 0, ...phien }, 30);
       this.cu.tt = { ...this.cu.tt, chay: false, loi: true, tt: 'Đã dừng: Cloudflare khởi động lại nên phiên treo bị ngắt. Bấm Bắt đầu lại, chọn "Tự vào lại" nếu muốn lần sau tự treo tiếp' };
       await ctx.storage.delete('phien'); await ctx.storage.put('tt', this.cu.tt);
     });
@@ -66,8 +66,10 @@ export class May extends DurableObject {
       if (path === '/dung') { if (this.treo) this.treo.dungLai = true; return json({ kq: 'ok' }); }
       if (path !== '/chay') return json({}, 404);
       if (this.treo?.chay) return json({ kq: 'đang treo rồi' });
-      const cf = { host: String(o.host || '').trim(), port: Number(o.port), user: String(o.user || ''), pass: String(o.pass || ''), map: o.map === null ? null : Number(o.map) };
-      if (!/^[a-zA-Z0-9.-]{3,100}$/.test(cf.host) || !(cf.port > 0 && cf.port < 65536) || !cf.user || !cf.pass || (cf.map !== null && !MAPS[cf.map])) return json({ kq: 'thiếu hoặc sai thông tin' });
+      const cf = { host: String(o.host || '').trim(), port: Number(o.port), user: String(o.user || ''), pass: String(o.pass || ''), map: o.map === null ? null : Number(o.map),
+        nguong: Number(o.nguong ?? 0.2), dungGio: Number(o.dungGio || 0), dungSm: Number(o.dungSm || 0) };
+      if (!/^[a-zA-Z0-9.-]{3,100}$/.test(cf.host) || !(cf.port > 0 && cf.port < 65536) || !cf.user || !cf.pass || (cf.map !== null && !MAPS[cf.map])
+        || !(cf.nguong >= 0.05 && cf.nguong <= 0.9) || !(cf.dungGio >= 0) || !(cf.dungSm >= 0)) return json({ kq: 'thiếu hoặc sai thông tin' });
       await this.ctx.storage.delete(['phien', 'cf']);
       if (o.nho === true) await this.ctx.storage.put('cf', cf); // chủ tài khoản chọn "Tự vào lại": giữ tới khi dừng
       await this.bat(cf);
