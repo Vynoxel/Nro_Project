@@ -3157,3 +3157,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Treo đệ tử (Cloudflare): đưa bản mới lên thì phiên đang treo tự khởi động lại và vào game lại (khi đã chọn Tự vào lại, hoặc đang không treo).
 - Treo đệ tử: đọc túi đồ ngay trong gói nhân vật lúc vào game (TeaMobi không gửi riêng), chưa biết túi có gì thì không về nhà lấy đậu.
 - Treo đệ tử (Cloudflare): xin đậu trong bang khi còn từ 5 viên trở xuống; tối đa 5 acc phụ của mình đứng ở nhà thu hoạch, cất rương và chỉ cho acc chính. Capsule không mở được thì thử lại, chọn map gần đích nhất, không được nữa thì đi bộ tới trạm tàu vũ trụ (không bấm chuyến tốn vàng / ngọc).
+- Treo đệ tử (Cloudflare): nhân vật còn ở nhà thì tự quay lại chỗ treo lần trước; capsule thử 3 lần cách nhau lâu hơn rồi mới đi tàu.

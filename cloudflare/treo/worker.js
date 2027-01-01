@@ -56,6 +56,7 @@ export class May extends DurableObject {
   luu() {
     const t = this.treo, st = this.ctx.storage;
     st.put({ tt: t.trangThai(), ls: t.lichSu() });
+    if (t.p.diem?.x != null) st.put('diem', { may: t.may, nv: t.g?.ten, diem: t.p.diem }); // lần sau nhân vật còn ở nhà thì quay lại đây
     if (t.chay) st.put('phien', t.p); else { st.delete(['phien', 'cf']); st.deleteAlarm(); }
   }
 
@@ -81,6 +82,8 @@ export class May extends DurableObject {
       // tối đa 5 acc phụ: Cloudflare chỉ cho 6 kết nối cùng lúc
       if (cf.phu.length > 5 || cf.phu.some(a => !a.user || !a.pass)) return json({ kq: 'acc cho đậu thiếu tài khoản hoặc mật khẩu (tối đa 5 acc)' });
       if (new Set([cf.user, ...cf.phu.map(a => a.user)]).size <= cf.phu.length) return json({ kq: 'có acc bị nhập trùng' });
+      const cu = await this.ctx.storage.get('diem') || this.cu.tt;
+      if (cu?.diem?.x != null && cu.may === `${cf.host}:${cf.port}`) cf.diemCu = { nv: cu.nv, diem: cu.diem };
       await this.ctx.storage.delete(['phien', 'cf']);
       if (o.nho === true) await this.ctx.storage.put('cf', cf); // chủ tài khoản chọn "Tự vào lại": giữ tới khi dừng
       await this.bat(cf);

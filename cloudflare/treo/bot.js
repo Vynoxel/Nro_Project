@@ -251,7 +251,9 @@ export class Treo {
     const g = this.g; await this.xemDe(true); this.goiPhu();
     if (!p.diem) { // lần đầu: chốt chỗ treo
       const m = g.map; p.sm0 = g.de.sm;
-      if (cf.map === null) { if (m.id === g.nha()) throw new Dung('nhân vật đang ở nhà, hãy chọn map treo hoặc ra chỗ cần treo rồi thoát game'); p.diem = { id: m.id, ten: m.ten, khu: m.khu, x: m.x, y: m.y }; }
+      if (cf.map === null) { if (m.id === g.nha() && cf.diemCu?.nv === g.ten) { p.diem = cf.diemCu.diem; this.ghi(`Nhân vật đang ở nhà, quay lại chỗ treo lần trước: ${p.diem.ten}`); }
+        else if (m.id === g.nha()) throw new Dung('nhân vật đang ở nhà, hãy chọn map treo trong danh sách hoặc ra chỗ cần treo rồi thoát game');
+        else p.diem = { id: m.id, ten: m.ten, khu: m.khu, x: m.x, y: m.y }; }
       else p.diem = { id: cf.map, ten: MAPS[cf.map].ten, khu: null, x: null, y: null };
     }
     await this.raChoTreo();
@@ -333,9 +335,9 @@ export class Treo {
     for (let lan = 1; ; lan++) {
       g.capsule = null; g.gan = []; this.dungDo([o[0]]);
       if (await this.cho(() => g.capsule, 6)) break;
-      this.ghi(`Capsule (còn ${o[1]}) không mở bảng chọn map, lần ${lan}/2. Gói nhận được: ${g.gan.filter(x => !/^(-7|-9|-30|54|44|-5):/.test(x)).slice(0, 12).join(', ') || 'không có'}`);
-      if (lan === 2) return false;
-      await this.ngu(8); // có thể capsule còn trong thời gian chờ
+      this.ghi(`Capsule (còn ${o[1]}) không mở bảng chọn map, lần ${lan}/3. Gói nhận được: ${g.gan.filter(x => !/^(-7|-9|-30|54|44|-5):/.test(x)).slice(0, 12).join(', ') || 'không có'}`);
+      if (lan === 3) return false;
+      await this.ngu(12); // có thể capsule còn trong thời gian chờ
     }
     const d = g.capsule.map(diem), tot = Math.min(...d.filter(x => x !== null)); if (!Number.isFinite(tot)) return false;
     const n = g.lanMap; g.gui(-91, goi('b', d.indexOf(tot))); return this.cho(() => g.lanMap > n, 15);
