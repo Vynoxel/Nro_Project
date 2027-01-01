@@ -164,7 +164,7 @@ class Game:
         elif cmd == -85: self.captcha = True
         elif cmd == -26: self.hop_thoai = r.s(); self.tin.append(self.hop_thoai)
         elif cmd == -25: self.tin.append(r.s())
-        elif cmd == -28 and r.b() == 4: self.gui(-28, b'\x0d')   # tải xong dữ liệu: xin vào map
+        elif cmd == -28 and r.b() == 4: self.gui(-28, b'\x0d'); self.gui(-38)   # như client: sẵn sàng + tải xong, máy chủ mới gửi nhân vật
 
     def so(self, ids): return sum(o[1] for o in self.tui if o and o[0] in ids)
     def nha(self): return 21 + self.hanh_tinh

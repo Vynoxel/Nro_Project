@@ -115,6 +115,8 @@ class Game {
   async vong() {
     try { for (;;) { const [cmd, d] = await this.nhan(); this.soGoi(cmd, d); try { this.xuLy(cmd, d); } catch (e) { this.goiHong ||= { cmd, loi: e.message, dai: d.length, hex: hex(d.subarray(0, 1500)) }; this.them(`Không đọc được gói ${cmd}: ${e.message}`); } } } catch (e) { this.dut ||= e.message; }
   }
+  /** Như client: có đủ dữ liệu rồi thì báo sẵn sàng (-28/13) và tải xong (-38), máy chủ mới gửi nhân vật. */
+  xinVao() { this.gui(-28, goi('b', 13)); this.gui(-38); }
   /** Chẩn đoán lúc vào game: lệnh, lệnh con, độ dài của các gói đầu tiên. */
   soGoi(cmd, d) { if (this.cacGoi.length < 80) this.cacGoi.push(`${cmd}${[-28, -29, -30].includes(cmd) ? '/' + d[0] : ''}:${d.length}`); }
   them(s) { this.tin.unshift(s); this.tin.length = Math.min(this.tin.length, 40); }
@@ -145,7 +147,7 @@ class Game {
     else if (cmd === -26) { this.hopThoai = r.s(); this.them(this.hopThoai); }
     else if (cmd === -25) this.them(r.s());
     else if (cmd === -87) this.daTai.add('data');
-    else if (cmd === -28) { const s = r.b(); this.daTai.add(s); if (s === 4) this.gui(-28, goi('b', 13)); } // có sẵn dữ liệu: xin vào map luôn
+    else if (cmd === -28) { const s = r.b(); this.daTai.add(s); if (s === 4) this.xinVao(); } // có sẵn dữ liệu: xin vào map luôn
   }
 
   so(ids) { return this.tui.reduce((n, o) => n + (o && ids.includes(o[0]) ? o[1] : 0), 0); }
@@ -201,7 +203,7 @@ export class Treo {
     if (!await this.cho(xong, 10)) { // như client mới cài: tải đủ dữ liệu, skill, item, map rồi mới xin vào
       this.ghi('Máy chủ chưa cho vào map, đang tải dữ liệu game');
       g.gui(-87); for (const x of [6, 7, 8]) g.gui(-28, goi('b', x));
-      await this.cho(() => xong() || ['data', 6, 7, 8].every(x => g.daTai.has(x)), 25); g.gui(-28, goi('b', 13)); await this.cho(xong, 15);
+      await this.cho(() => xong() || ['data', 6, 7, 8].every(x => g.daTai.has(x)), 25); g.xinVao(); await this.cho(xong, 15);
     }
     if (!g.map || !g.coNv) throw new Dung(`không vào được game. ${g.hopThoai || `Đã qua đăng nhập nhưng ${g.goiHong ? `không đọc được gói ${g.goiHong.cmd}` : 'máy chủ không gửi dữ liệu nhân vật'}`}`);
     this.ghi(`Đã vào game: ${g.ten}, ${g.map.ten} khu ${g.map.khu}`); await this.ngu(1); await this.xemDe(true);

@@ -3151,3 +3151,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Treo đệ tử: thêm máy chủ Super 1, 2, 3.
 - Treo đệ tử: gói đăng nhập gửi thiếu phiên bản + loại nên máy chủ TeaMobi ngắt kết nối; gửi đủ như client 2.4.7, gói đệ tử / di chuyển cũng khớp client. Rớt lúc đăng nhập thì ghi các gói cuối nhận được.
 - Treo đệ tử (Cloudflare): máy chủ không cho vào map ngay thì tải đủ dữ liệu như client mới cài rồi xin vào lại; ghi lại các gói lúc đăng nhập để chẩn đoán.
+- Treo đệ tử: gửi thêm gói tải xong (-38) sau khi nhận đủ dữ liệu như client 2.4.6, thiếu gói này máy chủ TeaMobi không gửi nhân vật.
