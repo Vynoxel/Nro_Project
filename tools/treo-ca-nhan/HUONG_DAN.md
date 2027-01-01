@@ -1,6 +1,6 @@
 # Treo up đệ tử (dùng riêng cho tài khoản của mình)
 
-Cần Python 3.8 trở lên, không cần cài thêm gì. Giữ `treo.py` và `maps.json` chung một thư mục.
+Cần Python 3.8 trở lên, không cần cài thêm gì. Giữ nguyên cả thư mục: `treo.py`, `maps.json` và `web/` (giao diện, sửa `web/index.html` rồi tải lại trang là thấy).
 
 - **Termux:** `pkg install python`, rồi `termux-wake-lock`, rồi `python treo.py`
 - **Máy tính / VPS:** `python3 treo.py`

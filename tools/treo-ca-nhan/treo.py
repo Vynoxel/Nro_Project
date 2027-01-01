@@ -11,7 +11,8 @@ GOI_LON = {-32, -66, -74, 11, -67, -87, 66, 12}   # gói có độ dài 3 byte
 DAU = {13, 60, 61, 62, 63, 64, 65, 352, 523, 595, 1715}
 CAPSULE = (194, 193)
 NPC_DAU_THAN = 4
-MAPS = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'maps.json'), encoding='utf-8')).items()}
+THU_MUC = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(THU_MUC, 'maps.json'), encoding='utf-8') as _f: MAPS = {int(k): v for k, v in json.load(_f).items()}
 
 
 class Dung(Exception):
@@ -171,14 +172,15 @@ class Game:
 class Treo:
     def __init__(self):
         self.luong = None; self.g = None; self.dung = threading.Event()
-        self.tt = 'Chưa chạy'; self.nk = collections.deque(maxlen=60); self.bat_dau = self.sm0 = None; self.diem = None; self.chuyen = 0
+        self.tt = 'Chưa chạy'; self.nk = collections.deque(maxlen=60); self.bat_dau = self.sm0 = None; self.diem = None; self.chuyen = 0; self.loi = False; self.may = ''
+        self.ls = collections.deque(maxlen=5760)   # [giây, sức mạnh đệ], 15 giây 1 mốc: đủ 24 giờ
 
     def ghi(self, s):
         self.tt = s; self.nk.appendleft(time.strftime('%H:%M:%S ') + s); print(s, flush=True)
 
     def chay(self, cf):
         if self.luong and self.luong.is_alive(): return 'Đang treo rồi'
-        self.dung.clear(); self.diem = None; self.sm0 = None; self.chuyen = 0; self.bat_dau = time.time()
+        self.dung.clear(); self.diem = None; self.sm0 = None; self.chuyen = 0; self.bat_dau = time.time(); self.loi = False; self.ls.clear(); self.may = '%s:%d' % (cf['host'], cf['port'])
         self.luong = threading.Thread(target=self._chay, args=(cf,), daemon=True); self.luong.start(); return 'ok'
 
     def _chay(self, cf):
@@ -190,8 +192,8 @@ class Treo:
                     # vừa vào lại đã rớt: có thể chủ tài khoản đang chơi, không tranh nhau đăng nhập
                     if self.diem is None or time.time() - luc < 180: raise Dung('Mất kết nối: %s' % e)
                     self.ghi('Mất kết nối (%s), 60 giây nữa vào lại' % e); self._dong(); self.ngu(60, False)
-        except Dung as e: self.ghi('Đã dừng: %s' % e)
-        except Exception as e: self.ghi('Đã dừng do lỗi: %s: %s' % (type(e).__name__, e))
+        except Dung as e: self.loi = not self.dung.is_set(); self.ghi('Đã dừng: %s' % e)
+        except Exception as e: self.loi = True; self.ghi('Đã dừng do lỗi: %s: %s' % (type(e).__name__, e))
         finally: self._dong(); cf.clear()
 
     def _dong(self):
@@ -250,6 +252,7 @@ class Treo:
         g = self.g; t = time.time(); g.gui(-107, b'\x00')
         if not self.cho(lambda: g.de and g.de['luc'] >= t, 10) and (dau or time.time() - g.de['luc'] > 60):
             raise Dung('không đọc được thông tin đệ tử (nhân vật chưa có đệ tử, hoặc máy chủ khác phiên bản)')
+        if not self.ls or time.time() - self.ls[-1][0] >= 15: self.ls.append((int(time.time()), g.de['sm']))
         return g.de
 
     def dung_do(self, ids):
@@ -327,42 +330,28 @@ class Treo:
         self.ghi('Đã lấy đậu: %d viên' % g.so(DAU))
 
     def trang_thai(self):
-        g, de = self.g, self.g and self.g.de; chay = bool(self.luong and self.luong.is_alive())
-        return dict(chay=chay, tt=self.tt, nk=list(self.nk), phut=int((time.time() - self.bat_dau) / 60) if chay else 0, chuyen=self.chuyen,
-                    nv=g and g.ten, map=g and g.map and '%s khu %d' % (g.map['ten'], g.map['khu']), hp=g and [g.hp, g.hpmax], dau=g and g.so(DAU),
-                    de=de, tang=de['sm'] - self.sm0 if de and self.sm0 is not None else 0, tin=list(g.tin)[-5:][::-1] if g else [])
+        g, chay = self.g, bool(self.luong and self.luong.is_alive()); m, de = g and g.map, g and g.de
+        return dict(chay=chay, loi=self.loi, tt=self.tt, nk=list(self.nk), giay=int(time.time() - self.bat_dau) if chay else 0, chuyen=self.chuyen, may=self.may,
+                    nv=g and g.ten, hp=g and [g.hp, g.hpmax], dau=g and g.so(DAU), capsule=bool(g and g.so(CAPSULE)), de=de, nguong=NGUONG,
+                    tang=de['sm'] - self.sm0 if de and self.sm0 is not None else 0, tin=list(g.tin)[::-1] if g else [],
+                    map=m and dict(id=m['id'], ten=m['ten'], khu=m['khu'], x=m['x'], y=m['y'], quai=m['quai'], cong=[[c[0], c[1], c[2], c[3], c[6]] for c in m['cong']]),
+                    diem=self.diem)
+
+    def lich_su(self):
+        l = list(self.ls); b = max(1, len(l) // 300)
+        return l[:-1][::b] + l[-1:]
 
 
-TRANG = '''<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Treo đệ tử</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#14171c;color:#e8eaed}
-label{display:block;margin:10px 0 4px}input,select,button{font:inherit;width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #4a5261;background:#1e232b;color:inherit}
-.h{display:flex;gap:10px}.h>*{flex:1}button{background:#e07b1a;border:0;color:#14171c;font-weight:600;margin-top:14px}#d{background:#3a4250;color:#e8eaed}
-table{width:100%;border-collapse:collapse;margin:14px 0}td{padding:6px 0;border-bottom:1px solid #2c333e}td:last-child{text-align:right}#tt{margin:16px 0;font-weight:600}pre{white-space:pre-wrap;font-size:13px;color:#b4bbc6}</style>
-<h1>Treo đệ tử</h1><form id=f><div class=h><div><label for=host>Máy chủ (IP / tên miền)</label><input id=host list=ds required><datalist id=ds></datalist></div><div style="flex:.5"><label for=port>Cổng</label><input id=port type=number value=14445 required></div></div>
-<label for=user>Tài khoản</label><input id=user autocomplete=username required><label for=pass>Mật khẩu</label><input id=pass type=password autocomplete=current-password required>
-<label for=map>Chỗ treo</label><select id=map><option value="">Chỗ nhân vật đang đứng lúc đăng nhập</option></select><div class=h><button>Bắt đầu</button><button type=button id=d>Dừng</button></div></form>
-<div id=tt role=status></div><table id=b></table><pre id=nk></pre><script>
-const $=i=>document.getElementById(i),so=n=>Number(n||0).toLocaleString('vi');
-for(let i=1;i<15;i++)ds.append(new Option('','dragon'+i+'.teamobi.com'));
-for(const i of['host','port','user'])$(i).value=localStorage[i]||$(i).value;
-const post=(u,o)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o||{})}).then(r=>r.json());
-f.onsubmit=async e=>{e.preventDefault();for(const i of['host','port','user'])localStorage[i]=$(i).value;const r=await post('/chay',{host:host.value.trim(),port:+port.value,user:user.value,pass:pass.value,map:map.value?+map.value:null});if(r.kq!='ok')alert(r.kq);ve()};
-d.onclick=()=>post('/dung').then(ve);
-fetch('/maps').then(r=>r.json()).then(m=>{for(const [h,l] of Object.entries(m)){const g=document.createElement('optgroup');g.label='Đi bộ từ '+h;for(const [i,t] of l)g.append(new Option(t,i));map.append(g)}});
-async function ve(){let s;try{s=await(await fetch('/tt')).json()}catch{$('tt').textContent='Chương trình treo.py đã tắt';return}
-$('tt').textContent=s.tt;const r=[];if(s.nv){r.push(['Nhân vật',s.nv],['Đang ở',s.map||''],['HP sư phụ',so(s.hp[0])+' / '+so(s.hp[1])],['Đậu còn',s.dau]);if(s.de)r.push(['Sức mạnh đệ tử',so(s.de.sm)],['Đệ tử tăng được',so(s.tang)],['HP đệ tử',so(s.de.hp)+' / '+so(s.de.hpmax)],['KI đệ tử',so(s.de.mp)+' / '+so(s.de.mpmax)],['Thể lực đệ tử',so(s.de.tl)+' / '+so(s.de.tlmax)]);r.push(['Đã treo',s.phut+' phút'],['Số lần về lấy đậu',s.chuyen])}
-b.replaceChildren(...r.map(x=>{const t=document.createElement('tr');for(const v of x)t.insertCell().textContent=v;return t}));nk.textContent=s.nk.join('\\n')+(s.tin.length?'\\n\\nTin từ game:\\n'+s.tin.join('\\n'):'')}
-ve();setInterval(ve,2000)</script></html>'''
-
+TINH = {'/': ('index.html', 'text/html; charset=utf-8'), '/dau.png': ('dau.png', 'image/png')}
 TREO = Treo()
 
 
 class Web(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
-    def tra(self, o, kieu='application/json', ma=200):
-        b = (o if isinstance(o, str) else json.dumps(o, ensure_ascii=False)).encode()
-        self.send_response(ma); self.send_header('Content-Type', kieu + '; charset=utf-8'); self.send_header('Content-Length', str(len(b)))
+    def tra(self, o, kieu='application/json; charset=utf-8', ma=200):
+        b = o if isinstance(o, bytes) else json.dumps(o, ensure_ascii=False).encode()
+        self.send_response(ma); self.send_header('Content-Type', kieu); self.send_header('Content-Length', str(len(b)))
         self.send_header('Cache-Control', 'no-store'); self.send_header('X-Frame-Options', 'DENY'); self.end_headers(); self.wfile.write(b)
 
     def hop_le(self):   # chặn trang web lạ trong trình duyệt gọi vào
@@ -372,8 +361,11 @@ class Web(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if not self.hop_le(): return
-        if self.path == '/': self.tra(TRANG, 'text/html')
+        if self.path in TINH:
+            ten, kieu = TINH[self.path]
+            with open(os.path.join(THU_MUC, 'web', ten), 'rb') as f: self.tra(f.read(), kieu)
         elif self.path == '/tt': self.tra(TREO.trang_thai())
+        elif self.path == '/lichsu': self.tra(TREO.lich_su())
         elif self.path == '/maps':
             self.tra({MAPS[h]['ten']: [(i, MAPS[i]['ten']) for i in sorted(MAPS) if i not in (21, 22, 23) and duong_di(h, i)] for h in (21, 22, 23)})
         else: self.tra({}, ma=404)

@@ -3144,3 +3144,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Đợt 170: 159 mô tả vật phẩm đổi về y hệt data gốc (`tools/DataNRO_ItemTemplates.json`); cột mô tả nới từ 77 lên 255 ký tự (trước bị cụt chữ). Gỡ các dòng ghi đè mô tả mỗi lần mở server (1229, 1710, 2006, 2021). vsItem 62.
 - Map Thành cổ 1 / 2, Đấu trường thành cổ, Rừng nguyên sinh (Bản đồ truyền thuyết) không vào được trên DB cài từ `sql/team2026.sql`: đợt dồn số map thấy 171 - 174 đã có nên bỏ qua cả 183 - 186. Giờ dồn từng map (183 - 186 -> 167 - 170), kèm vị trí nhân vật đang đứng ở số cũ. Đã thử bằng client giả lập: 3 map Thành cổ, lên sàn, đưa về, Bản đồ truyền thuyết. vsMap 21.
 - Thêm `tools/treo-ca-nhan`: chương trình treo up đệ tử cho 1 tài khoản của chính mình, trang điều khiển chỉ mở trên máy đang chạy. Không đụng tới server game.
+- `tools/treo-ca-nhan`: giao diện mới tách ra `web/index.html` (sơ đồ map, biểu đồ sức mạnh đệ tử, thanh HP / KI / thể lực, nhật ký, sáng / tối, điện thoại).
