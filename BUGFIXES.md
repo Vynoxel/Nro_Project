@@ -3149,3 +3149,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Treo đệ tử chạy hẳn trên Cloudflare (`cloudflare/treo/bot.js`, Durable Object), không cần máy bật `treo.py`; tự vào lại khi Cloudflare khởi động lại nếu chọn. Sửa lỗi cả hai bản: map không có trong capsule thì về nhà rồi đi bộ.
 - Treo đệ tử: chọn máy chủ Vũ trụ 1 - 15, cổng đúng theo danh sách TeaMobi gửi cho client (8, 13: 14446; 9: 14447; 14: 18001).
 - Treo đệ tử: thêm máy chủ Super 1, 2, 3.
+- Treo đệ tử: gói đăng nhập gửi thiếu phiên bản + loại nên máy chủ TeaMobi ngắt kết nối; gửi đủ như client 2.4.7, gói đệ tử / di chuyển cũng khớp client. Rớt lúc đăng nhập thì ghi các gói cuối nhận được.

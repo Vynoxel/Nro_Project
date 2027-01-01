@@ -110,7 +110,7 @@ class Game {
   }
 
   async vong() {
-    try { for (;;) { const [cmd, d] = await this.nhan(); try { this.xuLy(cmd, d); } catch (e) { this.them(`Không đọc được gói ${cmd}: ${e.message}`); } } } catch (e) { this.dut ||= e.message; }
+    try { for (;;) { const [cmd, d] = await this.nhan(); this.nhanCuoi = [...(this.nhanCuoi || []).slice(-5), cmd]; try { this.xuLy(cmd, d); } catch (e) { this.them(`Không đọc được gói ${cmd}: ${e.message}`); } } } catch (e) { this.dut ||= e.message; }
   }
   them(s) { this.tin.unshift(s); this.tin.length = Math.min(this.tin.length, 40); }
 
@@ -170,7 +170,8 @@ export class Treo {
       }
     } catch (e) {
       this.loi = !this.dungLai; this.chay = false; this.cf = null; this.g?.dong();
-      this.ghi('Đã dừng: ' + (e instanceof RotMang || e instanceof KhongNoi ? 'mất kết nối, ' : e instanceof Dung ? '' : 'lỗi ') + e.message);
+      this.ghi('Đã dừng: ' + (e instanceof RotMang || e instanceof KhongNoi ? 'mất kết nối, ' : e instanceof Dung ? '' : 'lỗi ') + e.message
+        + (e instanceof RotMang && !this.g.coNv ? ` ngay sau khi gửi đăng nhập (gói cuối nhận được: ${(this.g.nhanCuoi || []).join(', ')})` : ''));
     }
   }
 
@@ -189,7 +190,7 @@ export class Treo {
   async phien() {
     const { cf, p } = this; this.ghi(`Đang đăng nhập ${this.may}`);
     const g = this.g = new Game(); await g.noi(cf.host, cf.port);
-    g.gui(-29, goi('bbbbiibbs', 2, 1, 1, 0, 320, 240, 0, 1, PHIEN_BAN)); g.gui(-29, goi('bss', 0, cf.user, cf.pass));
+    g.gui(-29, goi('bbbbiibbs', 2, 1, 1, 0, 320, 240, 0, 1, PHIEN_BAN)); g.gui(-29, goi('bsssb', 0, cf.user, cf.pass, PHIEN_BAN.split('|')[1], 0));
     if (!await this.cho(() => (g.map && g.coNv) || (g.hopThoai && !g.coNv), 40) || !g.map) throw new Dung(`không vào được game. ${g.hopThoai || `Máy chủ không gửi dữ liệu nhân vật (có thể khác phiên bản ${PHIEN_BAN})`}`);
     this.ghi(`Đã vào game: ${g.ten}, ${g.map.ten} khu ${g.map.khu}`); await this.ngu(1); await this.xemDe(true);
     if (!p.diem) { // lần đầu: chốt chỗ treo
@@ -215,7 +216,7 @@ export class Treo {
   }
 
   async xemDe(dau = false) {
-    const g = this.g, t = Date.now(); g.gui(-107, goi('b', 0));
+    const g = this.g, t = Date.now(); g.gui(-107);
     if (!await this.cho(() => g.de && g.de.luc >= t, 10) && (dau || Date.now() - g.de.luc > 60000)) throw new Dung('không đọc được thông tin đệ tử (nhân vật chưa có đệ tử, hoặc máy chủ khác phiên bản)');
     const c = this.ls[this.ls.length - 1]; // 15 giây 1 mốc; quá 2000 mốc thì bỏ bớt một nửa
     if (!c || Date.now() / 1000 - c[0] >= 15) this.ls.push([Math.floor(Date.now() / 1000), g.de.sm]);
@@ -230,8 +231,9 @@ export class Treo {
     const m = this.g.map, x0 = m.x, y0 = m.y, n = Math.max(1, Math.floor(Math.max(Math.abs(x - x0), Math.abs(y - y0)) / 45));
     for (let k = 1; k <= n; k++) {
       if (this.g.map !== m) return;
-      m.x = Math.round(x0 + (x - x0) * k / n); m.y = Math.round(y0 + (y - y0) * k / n);
-      this.g.gui(-7, goi('bhh', y !== y0 ? 1 : 0, m.x, m.y)); await this.ngu(.12);
+      const cu = m.y; m.x = Math.round(x0 + (x - x0) * k / n); m.y = Math.round(y0 + (y - y0) * k / n);
+      this.g.gui(-7, m.y !== cu ? goi('bhh', 1, m.x, m.y) : goi('bh', 0, m.x)); // như client: y chỉ gửi khi đổi
+      await this.ngu(.12);
     }
   }
 

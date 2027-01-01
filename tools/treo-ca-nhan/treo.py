@@ -222,7 +222,7 @@ class Treo:
         self.ghi('Đang đăng nhập %s:%d' % (cf['host'], cf['port']))
         g = self.g = Game(cf['host'], cf['port'])
         g.gui(-29, b'\x02\x01\x01\x00' + struct.pack('>ii', 320, 240) + b'\x00\x01' + chuoi(PHIEN_BAN))
-        g.gui(-29, b'\x00' + chuoi(cf['user']) + chuoi(cf['pass']))
+        g.gui(-29, b'\x00' + chuoi(cf['user']) + chuoi(cf['pass']) + chuoi(PHIEN_BAN.split('|')[1]) + b'\x00')
         if not self.cho(lambda: (g.map and g.co_nv) or (g.hop_thoai and not g.co_nv), 40) or not g.map:
             raise Dung('không vào được game. %s' % (g.hop_thoai or 'Máy chủ không gửi dữ liệu nhân vật (có thể khác phiên bản %s)' % PHIEN_BAN))
         self.ghi('Đã vào game: %s, %s khu %d' % (g.ten, g.map['ten'], g.map['khu'])); self.ngu(1)
@@ -250,7 +250,7 @@ class Treo:
                 self.ghi('Hết đậu, về nhà lấy'); self.ve_nha(); self.lay_dau(); self.ra_cho_treo()
 
     def xem_de(self, dau=False):
-        g = self.g; t = time.time(); g.gui(-107, b'\x00')
+        g = self.g; t = time.time(); g.gui(-107)
         if not self.cho(lambda: g.de and g.de['luc'] >= t, 10) and (dau or time.time() - g.de['luc'] > 60):
             raise Dung('không đọc được thông tin đệ tử (nhân vật chưa có đệ tử, hoặc máy chủ khác phiên bản)')
         if not self.ls or time.time() - self.ls[-1][0] >= 15: self.ls.append((int(time.time()), g.de['sm']))
@@ -266,8 +266,8 @@ class Treo:
         m = self.g.map; n = max(1, int(max(abs(x - m['x']), abs(y - m['y'])) / 45)); x0, y0 = m['x'], m['y']
         for k in range(1, n + 1):
             if self.g.map is not m: return
-            m['x'], m['y'] = round(x0 + (x - x0) * k / n), round(y0 + (y - y0) * k / n)
-            self.g.gui(-7, struct.pack('>bhh', 1 if y != y0 else 0, m['x'], m['y'])); self.ngu(.12)
+            cu = m['y']; m['x'], m['y'] = round(x0 + (x - x0) * k / n), round(y0 + (y - y0) * k / n)
+            self.g.gui(-7, struct.pack('>bhh', 1, m['x'], m['y']) if m['y'] != cu else struct.pack('>bh', 0, m['x'])); self.ngu(.12)
 
     def qua_cong(self, den):
         g = self.g; m = g.map; mau = next(c for c in MAPS[m['id']]['cong'] if c[7] == den)
