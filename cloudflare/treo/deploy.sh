@@ -13,7 +13,7 @@ fi
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 python3 - "$CF" "$CO" > "$TMP/meta.json" <<'PY'
 import hashlib, json, os, sys
-b = [{'type': 'durable_object_namespace', 'name': 'MAY', 'class_name': 'May'}]
+b = [{'type': 'durable_object_namespace', 'name': 'MAY', 'class_name': 'May'}, {'type': 'version_metadata', 'name': 'BAN'}]
 m = {'main_module': 'worker.js', 'compatibility_date': '2024-09-23', 'bindings': b}
 if os.path.exists(sys.argv[1]):
     b.append({'type': 'plain_text', 'name': 'KHOA_HASH', 'text': hashlib.sha256(json.load(open(sys.argv[1]))['khoa'].encode()).hexdigest()})

@@ -22,7 +22,10 @@ export default {
     if (path === '/dau.png') return new Response(dau, { headers: { ...CHUNG, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
     if (!await dungKhoa(request.headers.get('x-khoa'), env)) return json({ kq: 'sai khoá' }, 403);
     if (path === '/maps') return json(dsMap());
-    return env.MAY.get(env.MAY.idFromName('chu')).fetch(request);
+    // Cloudflare giữ phiên đang treo ở bản cũ sau khi đưa bản mới: gửi kèm mã bản để nó tự khởi động lại
+    const than = request.method === 'POST' ? await request.text() : undefined;
+    const gui = () => env.MAY.get(env.MAY.idFromName('chu')).fetch(new Request(request.url, { method: request.method, body: than, headers: { 'x-ban': env.BAN?.id || '' } }));
+    try { return await gui(); } catch { return gui(); } // lần đầu lỗi vì vừa khởi động lại
   },
 };
 
@@ -59,7 +62,11 @@ export class May extends DurableObject {
   alarm() { if (this.treo?.chay) { this.luu(); return this.ctx.storage.setAlarm(Date.now() + NHIP); } }
 
   async fetch(request) {
-    const path = new URL(request.url).pathname;
+    const path = new URL(request.url).pathname, ban = request.headers.get('x-ban');
+    if (ban && this.env.BAN && ban !== this.env.BAN.id && (!this.treo?.chay || await this.ctx.storage.get('cf'))) {
+      if (this.treo) { this.luu(); await this.ctx.storage.sync(); }
+      this.ctx.abort('đã có bản mới');
+    }
     if (request.method === 'POST') {
       let o;
       try { const than = await request.text(); if (than.length > 10000) throw 0; o = JSON.parse(than || '{}'); } catch { return json({ kq: 'dữ liệu sai' }, 400); }
