@@ -42,6 +42,9 @@ input,select{width:100%;min-height:44px;padding:8px 12px;font-weight:400;font-si
 .doi{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 .khac{display:grid;grid-template-columns:1fr 92px;gap:10px}
 .nho{display:flex;gap:10px;align-items:flex-start}.nho input{width:20px;min-height:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--cam)}.nho small{display:block;margin-top:2px}
+.o-acc{display:grid;grid-template-columns:1fr 1fr 44px;gap:8px;margin-top:10px}.o-acc button{border:1px solid var(--vien);border-radius:8px;background:none;cursor:pointer;min-height:44px}
+.nut.them{width:100%;margin:10px 0 6px;background:none;border-color:var(--vien)}
+.ds-phu{list-style:none;margin:12px 0 0;padding:0}.ds-phu li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--vien)}.ds-phu li:first-child{border:0}.ds-phu span:last-child{grid-column:1/-1;font-size:14px}.ds-phu .hong{color:var(--loi)}
 .buoc{margin:14px 0 0;padding-left:22px;display:grid;gap:10px;max-width:62ch}.buoc li::marker{color:var(--nhan);font-weight:700}
 .mk{position:relative}.mk input{padding-right:64px}
 .mk button{position:absolute;right:4px;bottom:4px;height:36px;padding:0 10px;border:0;background:none;color:var(--nhan);font-size:14px;font-weight:600;cursor:pointer}
@@ -105,6 +108,11 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--nhan);
         <label>Tự dừng<select id="kieu-dung"><option value="">Không</option><option value="gio">Theo giờ</option><option value="sm">Theo sức mạnh</option></select></label>
       </div>
       <label id="o-moc" hidden><span id="ten-moc"></span><input id="moc" type="number" inputmode="decimal" min="0.1" step="any"></label>
+      <div id="o-xin" hidden>
+        <label class="nho"><input type="checkbox" id="xin"><span>Xin đậu trong bang<small>Còn 5 viên trở xuống thì xin, game cho 5 phút xin một lần, mỗi lần tối đa 5 viên.</small></span></label>
+        <div id="o-phu" hidden><div id="phu"></div><button type="button" class="nut them" id="them">Thêm acc cho đậu</button>
+          <small>Acc của bạn, cùng máy chủ và cùng bang với acc chính, tối đa 5. Chúng đứng ở nhà thu hoạch đậu và chỉ cho acc chính.</small></div>
+      </div>
       <label class="nho" id="o-nho" hidden><input type="checkbox" id="nho"><span>Tự vào lại khi Cloudflare khởi động lại<small>Mật khẩu được lưu trên Cloudflare của bạn tới khi dừng treo.</small></span></label>
       <button class="nut chinh" id="chay">Bắt đầu treo</button>
       <small id="giu">Mật khẩu chỉ giữ trong bộ nhớ của máy này, tắt chương trình là mất.</small>
@@ -130,6 +138,7 @@ details{margin-top:10px;font-size:14px}summary{cursor:pointer;color:var(--nhan);
           <div class="dau-con"><img src="/dau.png" alt=""><div><p class="lon so" id="dau"></p><p class="mo" id="dau-chu"></p></div></div>
           <div class="thanh" id="su-thanh"></div></section>
       </div>
+      <section class="o" id="khoi-phu" hidden><h2>Acc cho đậu</h2><ul class="ds-phu" id="ds-phu"></ul></section>
       <section class="o"><h2>Sức mạnh đệ tử tăng trong phiên</h2><div class="bd" id="bd"></div>
         <details><summary>Xem dạng bảng</summary><div class="cuon"><table><thead><tr><th>Lúc</th><th>Sức mạnh</th><th>Đã tăng</th></tr></thead><tbody id="bd-bang"></tbody></table></div></details></section>
     </div>
@@ -154,7 +163,13 @@ const post=(u,o)=>goi(u,{method:'POST',headers:{'Content-Type':'application/json
 function hoiKhoa(){document.querySelector('main').hidden=true;$('cua').hidden=false;$('sai').hidden=!localStorage.khoa;$('dung').hidden=true;$('den').className='den';$('den').lastChild.textContent='Chưa mở khoá'}
 $('mo-khoa').onsubmit=e=>{e.preventDefault();localStorage.khoa=$('khoa').value.trim().split('#').pop();location.reload()};
 
-if(XA){$('o-nho').hidden=false;$('giu').textContent='Treo chạy trên Cloudflare: đóng trang, tắt máy vẫn treo tiếp.'}
+const themAcc=(u='')=>{if($('phu').children.length>=5)return;const d=the('div');d.className='o-acc';const n=$('phu').children.length+1;
+  for(const[t,p]of[['text','Tài khoản'],['password','Mật khẩu']]){const i=the('input');i.type=t;i.placeholder=p;i.autocomplete='off';i.autocapitalize='off';i.setAttribute('aria-label',p+' acc cho đậu '+n);if(t==='text')i.value=u;d.append(i)}
+  const x=the('button','×');x.type='button';x.setAttribute('aria-label','Bỏ acc cho đậu '+n);x.onclick=()=>{d.remove();$('them').hidden=false};d.append(x);$('phu').append(d);$('them').hidden=$('phu').children.length>=5};
+const dsAcc=()=>[...$('phu').children].map(d=>{const[a,b]=d.querySelectorAll('input');return{user:a.value.trim(),pass:b.value}}).filter(a=>a.user||a.pass);
+$('them').onclick=()=>themAcc();$('xin').onchange=()=>$('o-phu').hidden=!$('xin').checked;
+$('xin').checked=localStorage.xin==='1';$('xin').onchange();JSON.parse(localStorage.phu||'[]').forEach(themAcc);
+if(XA){$('o-xin').hidden=$('o-nho').hidden=false;$('giu').textContent='Treo chạy trên Cloudflare: đóng trang, tắt máy vẫn treo tiếp.'}
 // cổng theo danh sách máy chủ TeaMobi gửi cho client (01/01/2027), mặc định 14445
 const CONG={8:14446,9:14447,13:14446,14:18001},SV=Object.fromEntries(Array.from({length:15},(_,i)=>[i+1,'dragon'+(i+1)+'.teamobi.com:'+(CONG[i+1]||14445)]));
 Object.assign(SV,{'Super 1':'112.213.85.35:14446','Super 2':'103.77.167.153:17001','Super 3':'125.212.212.1:17001'});
@@ -168,9 +183,9 @@ doiSv();doiMoc();
 $('hien').onclick=()=>{const an=$('pass').type==='password';$('pass').type=an?'text':'password';$('hien').textContent=an?'Ẩn':'Hiện';$('hien').setAttribute('aria-label',an?'Ẩn mật khẩu':'Hiện mật khẩu')};
 $('map').onchange=()=>$('goi-y').textContent=$('map').value?'Nhân vật tự đi tới map này và đứng cạnh quái ở giữa map.':'Ra map cần treo, thoát game rồi bấm bắt đầu. Map xa cần có capsule trong hành trang.';
 goi('/maps').then(m=>{for(const[h,l]of Object.entries(m)){const g=document.createElement('optgroup');g.label='Đi bộ từ '+h;for(const[i,t]of l)g.append(new Option(t,i));$('map').append(g)}}).catch(()=>{});
-$('f').onsubmit=async e=>{e.preventDefault();$('chay').disabled=true;for(const i of NHO)localStorage[i]=$(i).value.trim();
+$('f').onsubmit=async e=>{e.preventDefault();$('chay').disabled=true;for(const i of NHO)localStorage[i]=$(i).value.trim();localStorage.xin=$('xin').checked?'1':'';localStorage.phu=JSON.stringify(dsAcc().map(a=>a.user));
   const[host,port]=(SV[$('sv').value]||$('host').value.trim()+':'+$('port').value).split(':');
-  try{const r=await post('/chay',{host,port:+port,user:$('user').value.trim(),pass:$('pass').value,map:$('map').value?+$('map').value:null,nho:XA&&$('nho').checked,nguong:+$('nguong').value,dungGio:$('kieu-dung').value==='gio'?+$('moc').value:0,dungSm:$('kieu-dung').value==='sm'?+$('moc').value:0});if(r.kq!=='ok'){bao('Không bắt đầu được: '+r.kq);$('chay').disabled=false;return}}catch{}
+  try{const r=await post('/chay',{host,port:+port,user:$('user').value.trim(),pass:$('pass').value,map:$('map').value?+$('map').value:null,nho:XA&&$('nho').checked,xinDau:XA&&$('xin').checked,phu:dsAcc(),nguong:+$('nguong').value,dungGio:$('kieu-dung').value==='gio'?+$('moc').value:0,dungSm:$('kieu-dung').value==='sm'?+$('moc').value:0});if(r.kq!=='ok'){bao('Không bắt đầu được: '+r.kq);$('chay').disabled=false;return}}catch{}
   $('chay').disabled=false;await capNhat()};
 $('dung').onclick=async()=>{$('dung').disabled=true;try{await post('/dung')}catch{}await new Promise(r=>setTimeout(r,500));$('dung').disabled=false;await capNhat()};
 
@@ -226,6 +241,7 @@ async function capNhat(){
   $('de-ten').textContent='Đệ tử '+s.de.ten.replace(/^\$/,'');$('de-cap').textContent=s.de.hp<=0?'Đang bị hạ, chờ hồi sinh':s.de.cap;$('de-sm').textContent=so(s.de.sm);$('tang').textContent=so(s.tang);
   const q=ls.length>1?ls[ls.length-1][0]-ls[0][0]:0;$('moi-gio').textContent=q>=60?gon((ls[ls.length-1][1]-ls[0][1])/q*3600):'đang tính';
   thanh($('de-thanh'),[['HP',s.de.hp,s.de.hpmax,'var(--hp)'],['KI',s.de.mp,s.de.mpmax,'var(--ki)'],['Thể lực',s.de.tl,s.de.tlmax,'var(--tl)']],s.nguong);
+  $('khoi-phu').hidden=!s.phu?.length;$('ds-phu').replaceChildren(...(s.phu||[]).map(x=>{const l=the('li'),b=the('b',x.ten),c=the('span','đã cho '+so(x.cho)+', còn '+so(x.dau)+' đậu'),t=the('span',x.tt||'Đang chờ vào game');c.className='mo so';t.className=x.loi?'hong':'mo';l.append(b,c,t);return l}));
   $('dau').textContent=so(s.dau);$('dau-chu').textContent='viên đậu trong hành trang'+(s.duDau!=null&&s.dau?', đủ khoảng '+lau(s.duDau):'');thanh($('su-thanh'),[['HP sư phụ',s.hp[0],s.hp[1],'var(--hp)']],s.nguong)}
 let khoaLs='';
 async function lichSu(ep){try{ls=await goi('/lichsu')}catch{return}const k=ls.length+':'+(ls.length?ls[ls.length-1][0]:0)+':'+$('bd').clientWidth;if(k===khoaLs||!$('bd').clientWidth||(!ep&&$('bd').matches(':hover')))return;khoaLs=k;bieuDo()}

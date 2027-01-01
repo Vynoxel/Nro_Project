@@ -74,9 +74,13 @@ export class May extends DurableObject {
       if (path !== '/chay') return json({}, 404);
       if (this.treo?.chay) return json({ kq: 'đang treo rồi' });
       const cf = { host: String(o.host || '').trim(), port: Number(o.port), user: String(o.user || ''), pass: String(o.pass || ''), map: o.map === null ? null : Number(o.map),
-        nguong: Number(o.nguong ?? 0.2), dungGio: Number(o.dungGio || 0), dungSm: Number(o.dungSm || 0) };
+        nguong: Number(o.nguong ?? 0.2), dungGio: Number(o.dungGio || 0), dungSm: Number(o.dungSm || 0),
+        xinDau: o.xinDau === true, phu: o.xinDau === true && Array.isArray(o.phu) ? o.phu.map(a => ({ user: String(a?.user || ''), pass: String(a?.pass || '') })) : [] };
       if (!/^[a-zA-Z0-9.-]{3,100}$/.test(cf.host) || !(cf.port > 0 && cf.port < 65536) || !cf.user || !cf.pass || (cf.map !== null && !MAPS[cf.map])
         || !(cf.nguong >= 0.05 && cf.nguong <= 0.9) || !(cf.dungGio >= 0) || !(cf.dungSm >= 0)) return json({ kq: 'thiếu hoặc sai thông tin' });
+      // tối đa 5 acc phụ: Cloudflare chỉ cho 6 kết nối cùng lúc
+      if (cf.phu.length > 5 || cf.phu.some(a => !a.user || !a.pass)) return json({ kq: 'acc cho đậu thiếu tài khoản hoặc mật khẩu (tối đa 5 acc)' });
+      if (new Set([cf.user, ...cf.phu.map(a => a.user)]).size <= cf.phu.length) return json({ kq: 'có acc bị nhập trùng' });
       await this.ctx.storage.delete(['phien', 'cf']);
       if (o.nho === true) await this.ctx.storage.put('cf', cf); // chủ tài khoản chọn "Tự vào lại": giữ tới khi dừng
       await this.bat(cf);
