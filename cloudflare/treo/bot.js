@@ -132,7 +132,11 @@ class Game {
       const s = r.b();
       if (s === 0) { r.i(); r.b(); this.hanhTinh = r.b(); r.h(); this.ten = r.s(); this.coNv = true; } else if (s === 5) this.hp = r.q();
     } else if (cmd === -42) { r.p += 12; this.hpmax = Math.max(1, r.q()); r.q(); this.hp = r.q(); }
-    else if (cmd === -36) { if (r.b() === 0) [this.tui, this.kieu] = docTui(d); }
+    else if (cmd === -36) {
+      const s = r.b();
+      if (s === 0) [this.tui, this.kieu] = docTui(d);
+      else if (s === 2) { const i = r.ub(), sl = r.i(); if (this.tui[i]) this.tui[i] = sl > 0 ? [this.tui[i][0], sl] : null; } // chỉ đổi số lượng 1 ô
+    }
     else if (cmd === -107) {
       if (r.b() !== 2) return;
       r.h(); r.lap(r.ub(), () => docDo(r, ...this.kieu));

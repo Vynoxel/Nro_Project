@@ -145,7 +145,11 @@ class Game:
             elif s == 5: self.hp = r.q()
         elif cmd == -42: [r.i() for _ in range(3)]; self.hpmax = max(1, r.q()); r.q(); self.hp = r.q()
         elif cmd == -36:
-            if r.b() == 0: self.tui, self.kieu = doc_tui(d)
+            s = r.b()
+            if s == 0: self.tui, self.kieu = doc_tui(d)
+            elif s == 2:   # chỉ đổi số lượng 1 ô
+                i, sl = r.ub(), r.i()
+                if i < len(self.tui) and self.tui[i]: self.tui[i] = (self.tui[i][0], sl) if sl > 0 else None
         elif cmd == -107 and r.b() == 2:
             r.h(); [doc_do(r, *self.kieu) for _ in range(r.ub())]
             v = dict(hp=r.q(), hpmax=r.q(), mp=r.q(), mpmax=r.q()); r.q()
@@ -400,6 +404,9 @@ def tu_kiem():
     for fid, fpr in ('hi', 'Bi', 'hh', 'Bh'):
         t, _ = doc_tui(b'\x00\x02' + do + struct.pack('>' + fid + fpr, 48, 100) + b'\xff\xff'); assert t == [(13, 5), None]
     assert duong_di(21, 1) == [0, 1] and duong_di(1, 21) == [0, 21] and duong_di(21, 105) is None
+    g = object.__new__(Game); g.tui = [(13, 5), None]
+    g._xu_ly(-36, struct.pack('>bbi', 2, 0, 4)); assert g.so(DAU) == 4
+    g._xu_ly(-36, struct.pack('>bbi', 2, 0, 0)); g._xu_ly(-36, struct.pack('>bbi', 2, 1, 3)); assert g.so(DAU) == 0
     print('tự kiểm ok')
 
 
