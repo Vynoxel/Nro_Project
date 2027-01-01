@@ -1,8 +1,8 @@
-// Worker nro-treo: trang điều khiển tools/treo-ca-nhan mở được từ xa, chỉ cho chủ máy (khoá trong cloudflare.json, ở đây chỉ có mã băm KHOA_HASH).
-// treo.py tự nối ra POST /may để gửi tình trạng và lấy lệnh; việc đăng nhập và treo vẫn ở máy chạy treo.py. Triển khai: bash deploy.sh
+// Worker nro-treo: treo up đệ tử chạy hẳn trên Cloudflare, chỉ cho chủ máy (khoá trong cloudflare.json, ở đây chỉ có mã băm KHOA_HASH).
+// Triển khai: bash deploy.sh (đưa bản mới lên sẽ khởi động lại phiên đang treo)
 import { DurableObject } from 'cloudflare:workers';
 import html from './index.html';
-import mapsText from './maps_web.json';
+import { Treo, MAPS, dsMap } from './bot.js';
 import dau from './dau.png';
 
 const CHUNG = { 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' };
@@ -21,41 +21,60 @@ export default {
       'content-security-policy': "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" } });
     if (path === '/dau.png') return new Response(dau, { headers: { ...CHUNG, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
     if (!await dungKhoa(request.headers.get('x-khoa'), env)) return json({ kq: 'sai khoá' }, 403);
-    if (path === '/maps') return json(mapsText);
+    if (path === '/maps') return json(dsMap());
     return env.MAY.get(env.MAY.idFromName('chu')).fetch(request);
   },
 };
 
+const NHIP = 20000; // alarm giữ cho Cloudflare không tắt chương trình khi không ai mở trang
+
 export class May extends DurableObject {
-  lenh = null; // {luc, ...}: chỉ trong bộ nhớ vì có mật khẩu, máy treo lấy là xoá
-  xem = 0;
+  treo = null;
+
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.blockConcurrencyWhile(async () => { // Cloudflare vừa khởi động lại giữa phiên treo
+      const s = await ctx.storage.get(['phien', 'cf', 'tt', 'ls']), phien = s.get('phien');
+      this.cu = { tt: s.get('tt'), ls: s.get('ls') || [] };
+      if (!phien) return;
+      if (s.get('cf')) return this.bat(s.get('cf'), phien, 30);
+      this.cu.tt = { ...this.cu.tt, chay: false, loi: true, tt: 'Đã dừng: Cloudflare khởi động lại nên phiên treo bị ngắt. Bấm Bắt đầu lại, chọn "Tự vào lại" nếu muốn lần sau tự treo tiếp' };
+      await ctx.storage.delete('phien'); await ctx.storage.put('tt', this.cu.tt);
+    });
+  }
+
+  bat(cf, phien, cho) {
+    const t = this.treo = new Treo(cf, phien, () => this.luu());
+    if (phien) t.ls = this.cu.ls;
+    t.bat(cho); // chạy tiếp sau khi trả lời; không bao giờ ném lỗi ra ngoài
+    return this.ctx.storage.setAlarm(Date.now() + NHIP);
+  }
+
+  luu() {
+    const t = this.treo, st = this.ctx.storage;
+    st.put({ tt: t.trangThai(), ls: t.lichSu() });
+    if (t.chay) st.put('phien', t.p); else { st.delete(['phien', 'cf']); st.deleteAlarm(); }
+  }
+
+  alarm() { if (this.treo?.chay) { this.luu(); return this.ctx.storage.setAlarm(Date.now() + NHIP); } }
 
   async fetch(request) {
-    const path = new URL(request.url).pathname, now = Date.now();
-    if (this.lenh && now - this.lenh.luc > 60000) this.lenh = null;
+    const path = new URL(request.url).pathname;
     if (request.method === 'POST') {
-      const than = await request.text();
-      if (than.length > 200000) return json({ kq: 'quá lớn' }, 413);
       let o;
-      try { o = JSON.parse(than || '{}'); } catch { return json({ kq: 'dữ liệu sai' }, 400); }
-      if (path === '/may') {
-        await this.ctx.storage.put({ tt: o.tt, ls: o.ls, luc: now });
-        const l = this.lenh;
-        this.lenh = null;
-        return json({ lenh: l && { viec: l.viec, cf: l.cf }, xem: now - this.xem < 20000 });
-      }
-      if (path === '/chay' || path === '/dung') {
-        const luc = await this.ctx.storage.get('luc');
-        if (!luc || now - luc > 45000) return json({ kq: 'máy treo chưa bật, hãy chạy python treo.py trên máy đó trước' });
-        this.lenh = { luc: now, viec: path.slice(1), cf: path === '/chay' ? o : null };
-        this.xem = now;
-        return json({ kq: 'ok' });
-      }
-    } else if (path === '/tt') {
-      this.xem = now;
-      const s = await this.ctx.storage.get(['tt', 'luc']), tt = s.get('tt');
-      return json(tt ? { ...tt, cach: Math.round((now - s.get('luc')) / 1000), cho: !!this.lenh } : { chua: true });
-    } else if (path === '/lichsu') return json(await this.ctx.storage.get('ls') || []);
+      try { const than = await request.text(); if (than.length > 10000) throw 0; o = JSON.parse(than || '{}'); } catch { return json({ kq: 'dữ liệu sai' }, 400); }
+      if (path === '/dung') { if (this.treo) this.treo.dungLai = true; return json({ kq: 'ok' }); }
+      if (path !== '/chay') return json({}, 404);
+      if (this.treo?.chay) return json({ kq: 'đang treo rồi' });
+      const cf = { host: String(o.host || '').trim(), port: Number(o.port), user: String(o.user || ''), pass: String(o.pass || ''), map: o.map === null ? null : Number(o.map) };
+      if (!/^[a-zA-Z0-9.-]{3,100}$/.test(cf.host) || !(cf.port > 0 && cf.port < 65536) || !cf.user || !cf.pass || (cf.map !== null && !MAPS[cf.map])) return json({ kq: 'thiếu hoặc sai thông tin' });
+      await this.ctx.storage.delete(['phien', 'cf']);
+      if (o.nho === true) await this.ctx.storage.put('cf', cf); // chủ tài khoản chọn "Tự vào lại": giữ tới khi dừng
+      await this.bat(cf);
+      return json({ kq: 'ok' });
+    }
+    if (path === '/tt') return json(this.treo ? this.treo.trangThai() : this.cu.tt?.nk ? this.cu.tt : { nk: [], tin: [] });
+    if (path === '/lichsu') return json(this.treo ? this.treo.lichSu() : this.cu.ls);
     return json({}, 404);
   }
 }

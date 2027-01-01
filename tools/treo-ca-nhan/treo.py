@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Treo up đệ tử cho 1 tài khoản của chính mình. Chạy: python3 treo.py  rồi mở http://127.0.0.1:8123
 Trang điều khiển chỉ nghe trên máy này; mật khẩu chỉ nằm trong bộ nhớ, không ghi ra file.
-Có cloudflare.json {url, khoa} cạnh file này thì điều khiển được từ xa qua Worker của mình (cloudflare/treo)."""
-import collections, json, os, socket, struct, sys, threading, time, urllib.request
+Bản chạy hẳn trên Cloudflare (không cần máy nào bật): cloudflare/treo/bot.js."""
+import collections, json, os, socket, struct, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PHIEN_BAN = 'j2me|2.4.6'
@@ -291,7 +291,9 @@ class Treo:
         duong = duong_di(g.map['id'], den)
         if duong is None or len(duong) > 2:
             cu = ten.strip().lower()
-            if self.bay((lambda t: t == 'Về nhà') if den == g.nha() else (lambda t: t.split(':')[-1].strip().lower() == cu)): self.ngu(1)
+            ve_nha = lambda t: t == 'Về nhà'
+            if self.bay(ve_nha if den == g.nha() else lambda t: t.split(':')[-1].strip().lower() == cu): self.ngu(1)
+            elif duong is None and den != g.nha() and self.bay(ve_nha): self.ngu(1)   # capsule không có map đó: về nhà rồi đi bộ
         for _ in range(40):
             if g.map['id'] == den: return
             duong = duong_di(g.map['id'], den)
@@ -360,27 +362,6 @@ def bat_dau(o):
     return TREO.chay(cf)
 
 
-def noi_cloudflare(url, khoa):
-    """Gửi tình trạng lên Worker và nhận lệnh: 3 giây một lần khi có người xem, không thì 15 giây."""
-    hong = False
-    while True:
-        cho = 15
-        try:
-            d = json.dumps({'tt': TREO.trang_thai(), 'ls': TREO.lich_su()}, ensure_ascii=False).encode()
-            q = urllib.request.Request(url + '/may', d, {'Content-Type': 'application/json', 'x-khoa': khoa, 'User-Agent': 'treo-de-tu'})
-            with urllib.request.urlopen(q, timeout=20) as r: o = json.load(r)
-            if hong: print('Đã nối lại Cloudflare', flush=True); hong = False
-            l = o.get('lenh')
-            if l and l['viec'] == 'dung': TREO.dung.set()
-            elif l:
-                kq = bat_dau(l['cf'])
-                if kq != 'ok': TREO.ghi('Không bắt đầu được: ' + kq)
-            cho = 1 if l else 3 if o.get('xem') else 15
-        except Exception as e:   # mất mạng / Worker lỗi: việc treo vẫn chạy, chỉ trang từ xa không cập nhật
-            if not hong: print('Chưa nối được Cloudflare: %s' % e, flush=True); hong = True
-        time.sleep(cho)
-
-
 class Web(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
@@ -424,11 +405,5 @@ def tu_kiem():
 
 if __name__ == '__main__':
     if '--kiem' in sys.argv: tu_kiem(); sys.exit()
-    if '--maps' in sys.argv: print(json.dumps(ds_map(), ensure_ascii=False)); sys.exit()
     print('Mở http://127.0.0.1:%d' % WEB_PORT, flush=True)
-    _p = os.path.join(THU_MUC, 'cloudflare.json')
-    if os.path.exists(_p):
-        with open(_p, encoding='utf-8') as _f: _c = json.load(_f)
-        print('Hoặc từ máy khác (link riêng, đừng gửi cho ai): %s/#%s' % (_c['url'], _c['khoa']), flush=True)
-        threading.Thread(target=noi_cloudflare, args=(_c['url'], _c['khoa']), daemon=True).start()
     ThreadingHTTPServer(('127.0.0.1', WEB_PORT), Web).serve_forever()

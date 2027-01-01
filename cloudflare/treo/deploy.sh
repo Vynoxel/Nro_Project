@@ -11,7 +11,6 @@ if [ -n "${KHOA_MOI:-}" ] || { [ "$CO" = 0 ] && [ ! -f "$CF" ]; }; then
   (umask 077; python3 -c "import json,secrets,sys;print(json.dumps({'url':sys.argv[1],'khoa':secrets.token_urlsafe(24)}))" "https://$NAME.$SUB.workers.dev" > "$CF")
 fi
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-python3 "$T/treo.py" --maps > "$TMP/maps_web.json"
 python3 - "$CF" "$CO" > "$TMP/meta.json" <<'PY'
 import hashlib, json, os, sys
 b = [{'type': 'durable_object_namespace', 'name': 'MAY', 'class_name': 'May'}]
@@ -25,7 +24,8 @@ PY
 curl -sS --fail-with-body -X PUT "$ACC/scripts/$NAME" -H "$H" -F "metadata=@$TMP/meta.json;type=application/json" \
   -F "worker.js=@worker.js;filename=worker.js;type=application/javascript+module" \
   -F "index.html=@$T/web/index.html;filename=index.html;type=text/plain" \
-  -F "maps_web.json=@$TMP/maps_web.json;filename=maps_web.json;type=text/plain" \
+  -F "bot.js=@bot.js;filename=bot.js;type=application/javascript+module" \
+  -F "maps.json=@$T/maps.json;filename=maps.json;type=text/plain" \
   -F "dau.png=@$T/web/dau.png;filename=dau.png;type=application/octet-stream" > "$TMP/kq" || { cat "$TMP/kq"; exit 1; }
 curl -sS -f -X POST "$ACC/scripts/$NAME/subdomain" -H "$H" -H "Content-Type: application/json" -d '{"enabled":true}' > /dev/null
 echo "Đã đưa lên: https://$NAME.$SUB.workers.dev"

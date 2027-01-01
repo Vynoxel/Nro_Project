@@ -10,14 +10,14 @@ Mở http://127.0.0.1:8123, nhập máy chủ, cổng, tài khoản, mật khẩ
 
 Chạy trên VPS Linux mà muốn xem từ máy khác: `ssh -L 8123:127.0.0.1:8123 user@ip-vps` rồi mở địa chỉ trên. Không mở cổng 8123 ra mạng.
 
-## Điều khiển từ xa qua Cloudflare
-Trang https://nro-treo.dov77471.workers.dev chỉ mở được bằng link riêng, in ra khi chạy `treo.py` (cần file `cloudflare.json` cạnh `treo.py`).
-Máy chạy `treo.py` tự nối lên Cloudflare, không cần mở cổng hay SSH. Việc treo vẫn nằm ở máy đó: tắt máy là dừng treo.
+## Bản chạy hẳn trên Cloudflare (không cần máy nào bật)
+https://nro-treo.dov77471.workers.dev, nguồn ở `cloudflare/treo` (`bot.js` là bản JS của `treo.py`: sửa luật treo thì sửa cả hai).
 
-- Ai có link riêng hoặc `cloudflare.json` đều điều khiển được: không gửi cho ai. Lộ thì đổi khoá bằng `KHOA_MOI=1 bash cloudflare/treo/deploy.sh`, rồi chép `cloudflare.json` mới sang máy treo.
-- Bấm Bắt đầu từ xa thì mật khẩu đi qua Worker của mình tới máy treo, không được lưu lại trên Cloudflare.
-- Chỉ nối 1 máy treo. Xoá `cloudflare.json` thì chỉ còn mở được tại máy.
-- Sửa giao diện xong thì đưa lên: `CF_API_TOKEN=... CF_ACCOUNT_ID=... bash cloudflare/treo/deploy.sh`.
+- Chỉ mở được bằng link riêng, khoá nằm trong `cloudflare.json` (không đưa lên git). Ai có link đều điều khiển được.
+  Lộ thì đổi khoá: `KHOA_MOI=1 CF_API_TOKEN=... CF_ACCOUNT_ID=... bash cloudflare/treo/deploy.sh`.
+- Mật khẩu chỉ nằm trong bộ nhớ lúc treo. Chọn "Tự vào lại" thì lưu trên Cloudflare tới khi phiên dừng, để tự treo tiếp khi Cloudflare khởi động lại.
+- Máy chủ bảo trì: thử nối lại mỗi 60 giây, tối đa 60 lần.
+- Đưa bản mới lên (`deploy.sh`) sẽ khởi động lại phiên đang treo.
 
 ## Nó làm gì
 - Đứng ở chỗ treo, bảo đệ tử tấn công. HP / KI / thể lực đệ (hoặc HP sư phụ) dưới 20% thì ăn đậu.

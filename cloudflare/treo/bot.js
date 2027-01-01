@@ -1,0 +1,306 @@
+// Bot treo up đệ tử cho 1 tài khoản của chính mình, chạy trong Durable Object (bản JS của tools/treo-ca-nhan/treo.py, sửa luật treo thì sửa cả hai).
+import { connect } from 'cloudflare:sockets';
+import mapsText from './maps.json';
+
+export const MAPS = JSON.parse(mapsText);
+const PHIEN_BAN = 'j2me|2.4.6', NGUONG = 0.2, NPC_DAU_THAN = 4;
+const GOI_LON = new Set([-32, -66, -74, 11, -67, -87, 66, 12]); // gói có độ dài 3 byte
+const DAU = [13, 60, 61, 62, 63, 64, 65, 352, 523, 595, 1715], CAPSULE = [194, 193];
+const utf = new TextEncoder(), giai = new TextDecoder();
+const gio = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(11, 19); // giờ Việt Nam
+
+export class Dung extends Error {} // dừng hẳn, báo lý do
+class RotMang extends Error {} // đang chơi thì mất kết nối
+class KhongNoi extends Error {} // chưa nối được tới máy chủ (bảo trì, mạng)
+
+class Doc {
+  constructor(d) { this.d = d; this.v = new DataView(d.buffer, d.byteOffset, d.byteLength); this.p = 0; }
+  b() { return this.v.getInt8(this.p++); }
+  ub() { return this.v.getUint8(this.p++); }
+  h() { this.p += 2; return this.v.getInt16(this.p - 2); }
+  i() { this.p += 4; return this.v.getInt32(this.p - 4); }
+  q() { this.p += 8; return Number(this.v.getBigInt64(this.p - 8)); }
+  s() {
+    const n = this.v.getUint16(this.p); this.p += 2;
+    if (this.p + n > this.d.length) throw new RangeError('chuỗi quá dài');
+    this.p += n; return giai.decode(this.d.subarray(this.p - n, this.p));
+  }
+  lap(n, f) { const l = []; for (let i = 0; i < n; i++) l.push(f()); return l; }
+}
+
+/** goi('bhis', ...): ghép byte / short / int / chuỗi. */
+function goi(kieu, ...a) {
+  const o = [];
+  [...kieu].forEach((k, j) => {
+    const v = a[j];
+    if (k === 's') { const e = utf.encode(v); o.push(e.length >> 8, e.length & 255, ...e); }
+    else for (let n = { b: 0, h: 8, i: 24 }[k]; n >= 0; n -= 8) o.push((v >> n) & 255);
+  });
+  return Uint8Array.from(o);
+}
+
+function docDo(r, fid, fpr) {
+  const id = r.h(); if (id === -1) return null;
+  const sl = r.i(); r.s(); r.s(); r.lap(r.ub(), () => { r[fid](); r[fpr](); });
+  return [id, sl];
+}
+
+/** Gói -36: các bản client khác nhau ở cỡ mã / giá trị chỉ số, lấy cách đọc vừa khít độ dài gói. */
+export function docTui(d) {
+  for (const k of [['h', 'i'], ['ub', 'i'], ['h', 'h'], ['ub', 'h']]) {
+    try { const r = new Doc(d); r.b(); const t = r.lap(r.ub(), () => docDo(r, ...k)); if (r.p === d.length) return [t, k]; } catch { /* thử cách khác */ }
+  }
+  throw new Error('không đọc được túi đồ');
+}
+
+/** Danh sách map phải qua khi đi bộ bằng cổng, null nếu không tới được. */
+export function duongDi(tu, den) {
+  const truoc = new Map([[tu, null]]), q = [tu];
+  for (const m of q) {
+    if (m === den) { const kq = []; for (let x = m; truoc.get(x) !== null; x = truoc.get(x)) kq.unshift(x); return kq; }
+    for (const c of MAPS[m]?.cong || []) if (MAPS[c[7]] && !truoc.has(c[7])) { truoc.set(c[7], m); q.push(c[7]); }
+  }
+  return null;
+}
+
+export const dsMap = () => Object.fromEntries([21, 22, 23].map(h => [MAPS[h].ten,
+  Object.keys(MAPS).map(Number).filter(i => ![21, 22, 23].includes(i) && duongDi(h, i)).map(i => [i, MAPS[i].ten])]));
+
+/** 1 kết nối: gửi / nhận gói và giữ trạng thái đọc được. */
+class Game {
+  key = null; kr = 0; kw = 0; dut = null; map = null; lanMap = 0; hp = 1; hpmax = 1; tui = []; kieu = ['h', 'i']; hanhTinh = 0; ten = ''; coNv = false; chet = false;
+  de = null; cay = null; menuCay = null; capsule = null; captcha = false; tin = []; hopThoai = null; dem = new Uint8Array(0);
+
+  async noi(host, port) {
+    try {
+      this.sk = connect({ hostname: host, port }); this.sk.closed.catch(() => {});
+      this.w = this.sk.writable.getWriter(); this.r = this.sk.readable.getReader();
+      let hen; await Promise.race([this.sk.opened, new Promise((_, loi) => { hen = setTimeout(() => loi(new Error('quá 15 giây không trả lời')), 15000); })]).finally(() => clearTimeout(hen));
+      this.gui(-27);
+      let hen2; const [cmd, d] = await Promise.race([this.nhan(), new Promise((_, loi) => { hen2 = setTimeout(() => loi(new Error('máy chủ không trả lời')), 15000); })]).finally(() => clearTimeout(hen2));
+      if (cmd !== -27) throw new Dung('máy chủ không trả lời như mong đợi');
+      const k = [d[1]]; for (let i = 1; i < d[0]; i++) k.push(d[1 + i] ^ k[i - 1]);
+      this.key = k;
+    } catch (e) { this.dong(); throw e instanceof Dung ? e : new KhongNoi(e.message); }
+    this.vong();
+  }
+
+  dong() { this.dut ||= 'đã đóng'; try { this.sk?.close().catch(() => {}); } catch { /* đã đóng */ } }
+  xor(b, lop) { if (this.key) for (let i = 0; i < b.length; i++) { b[i] ^= this.key[this[lop]]; this[lop] = (this[lop] + 1) % this.key.length; } return b; }
+
+  gui(cmd, d = new Uint8Array(0)) {
+    if (this.dut) return;
+    const o = new Uint8Array(3 + d.length); o.set([cmd & 255, d.length >> 8, d.length & 255]); o.set(d, 3);
+    this.w.write(this.xor(o, 'kw')).catch(e => { this.dut ||= e.message; });
+  }
+
+  async tho(n) {
+    const phan = []; let co = this.dem.length; if (co) phan.push(this.dem);
+    while (co < n) { const { value, done } = await this.r.read(); if (done) throw new Error('máy chủ ngắt kết nối'); phan.push(value); co += value.length; }
+    let b = phan[0];
+    if (phan.length > 1) { b = new Uint8Array(co); let p = 0; for (const x of phan) { b.set(x, p); p += x.length; } }
+    this.dem = b ? b.subarray(n) : this.dem; return b ? b.slice(0, n) : new Uint8Array(0);
+  }
+  async lay(n) { return this.xor(await this.tho(n), 'kr'); }
+
+  async nhan() {
+    const cmd = (await this.lay(1))[0] << 24 >> 24;
+    if (this.key && GOI_LON.has(cmd)) { const x = this.xor((await this.tho(3)).map(v => v + 128), 'kr'); return [cmd, await this.lay(x[0] | x[1] << 8 | x[2] << 16)]; }
+    const n = await this.lay(2); return [cmd, await this.lay(n[0] << 8 | n[1])];
+  }
+
+  async vong() {
+    try { for (;;) { const [cmd, d] = await this.nhan(); try { this.xuLy(cmd, d); } catch (e) { this.them(`Không đọc được gói ${cmd}: ${e.message}`); } } } catch (e) { this.dut ||= e.message; }
+  }
+  them(s) { this.tin.unshift(s); this.tin.length = Math.min(this.tin.length, 40); }
+
+  xuLy(cmd, d) {
+    const r = new Doc(d);
+    if (cmd === -24) {
+      const m = { id: r.ub() }; r.p += 4; m.ten = r.s(); m.khu = r.b(); m.x = r.h(); m.y = r.h();
+      m.cong = r.lap(r.ub(), () => [r.h(), r.h(), r.h(), r.h(), r.b(), r.b(), r.s()]);
+      m.quai = r.lap(r.ub(), () => { r.p += 5 + 2 + 1 + 8 + 1 + 8; const q = [r.h(), r.h()]; r.p += 3; return q; });
+      this.map = m; this.lanMap++; this.chet = false; this.gui(-39);
+    } else if (cmd === -30) {
+      const s = r.b();
+      if (s === 0) { r.i(); r.b(); this.hanhTinh = r.b(); r.h(); this.ten = r.s(); this.coNv = true; } else if (s === 5) this.hp = r.q();
+    } else if (cmd === -42) { r.p += 12; this.hpmax = Math.max(1, r.q()); r.q(); this.hp = r.q(); }
+    else if (cmd === -36) { if (r.b() === 0) [this.tui, this.kieu] = docTui(d); }
+    else if (cmd === -107) {
+      if (r.b() !== 2) return;
+      r.h(); r.lap(r.ub(), () => docDo(r, ...this.kieu));
+      const v = { hp: r.q(), hpmax: r.q(), mp: r.q(), mpmax: r.q() }; r.q();
+      this.de = { ...v, ten: r.s(), cap: r.s(), sm: r.q(), tn: r.q(), tt: r.b(), tl: r.h(), tlmax: r.h(), luc: Date.now() };
+    } else if (cmd === -34) {
+      const s = r.b();
+      if (s === 0) { r.h(); r.s(); r.p += 5; this.cay = [r.h(), r.h()]; } else if (s === 1) { const m = []; while (r.p < d.length) m.push(r.s()); this.menuCay = m; } else if (s === 2 && this.cay) this.cay = [r.h(), this.cay[1]];
+    } else if (cmd === -91) this.capsule = r.lap(r.ub(), () => { const t = r.s(); r.s(); return t; });
+    else if (cmd === -17) { this.chet = true; this.hp = 0; }
+    else if (cmd === -85) this.captcha = true;
+    else if (cmd === -26) { this.hopThoai = r.s(); this.them(this.hopThoai); }
+    else if (cmd === -25) this.them(r.s());
+    else if (cmd === -28 && r.b() === 4) this.gui(-28, goi('b', 13)); // tải xong dữ liệu: xin vào map
+  }
+
+  so(ids) { return this.tui.reduce((n, o) => n + (o && ids.includes(o[0]) ? o[1] : 0), 0); }
+  nha() { return 21 + this.hanhTinh; }
+}
+
+export class Treo {
+  chay = true; loi = false; dungLai = false; nk = []; ls = []; g = null;
+
+  /** p: phần cần giữ để treo tiếp sau khi Cloudflare khởi động lại {batDau, sm0, diem, chuyen}. */
+  constructor(cf, p, doi) { this.cf = cf; this.may = `${cf.host}:${cf.port}`; this.p = p || { batDau: Date.now(), sm0: null, diem: null, chuyen: 0 }; this.doi = doi; }
+
+  ghi(s) { this.tt = s; this.nk.unshift(gio() + ' ' + s); this.nk.length = Math.min(this.nk.length, 60); this.doi(); }
+
+  async bat(cho = 0) {
+    let thu = 0;
+    try {
+      if (cho) { this.ghi(`Cloudflare vừa khởi động lại, ${cho} giây nữa tự vào game lại`); await this.ngu(cho, false); }
+      for (;;) {
+        const luc = Date.now();
+        try { await this.phien(); } catch (e) {
+          if (e instanceof KhongNoi && this.p.diem && ++thu <= 60) this.ghi(`Chưa nối được máy chủ (${e.message}), thử lại sau 60 giây`);
+          // vừa vào lại đã rớt: có thể chủ tài khoản đang chơi, không tranh nhau đăng nhập
+          else if (e instanceof RotMang && this.p.diem && Date.now() - luc > 180000) { thu = 0; this.ghi(`Mất kết nối (${e.message}), 60 giây nữa vào lại`); }
+          else throw e;
+          this.g.dong(); await this.ngu(60, false);
+        }
+      }
+    } catch (e) {
+      this.loi = !this.dungLai; this.chay = false; this.cf = null; this.g?.dong();
+      this.ghi('Đã dừng: ' + (e instanceof RotMang || e instanceof KhongNoi ? 'mất kết nối, ' : e instanceof Dung ? '' : 'lỗi ') + e.message);
+    }
+  }
+
+  async ngu(s, mang = true) {
+    const het = Date.now() + s * 1000;
+    for (;;) {
+      await new Promise(r => setTimeout(r, Math.max(0, Math.min(100, het - Date.now()))));
+      if (this.dungLai) throw new Dung('anh bấm Dừng');
+      if (mang && this.g.captcha) throw new Dung('game hiện captcha. Vào game nhập captcha, xong bấm Bắt đầu lại');
+      if (mang && this.g.dut) throw new RotMang(this.g.dut);
+      if (Date.now() >= het) return;
+    }
+  }
+  async cho(dk, s) { const het = Date.now() + s * 1000; while (Date.now() < het) { if (dk()) return true; await this.ngu(.1); } return !!dk(); }
+
+  async phien() {
+    const { cf, p } = this; this.ghi(`Đang đăng nhập ${this.may}`);
+    const g = this.g = new Game(); await g.noi(cf.host, cf.port);
+    g.gui(-29, goi('bbbbiibbs', 2, 1, 1, 0, 320, 240, 0, 1, PHIEN_BAN)); g.gui(-29, goi('bss', 0, cf.user, cf.pass));
+    if (!await this.cho(() => (g.map && g.coNv) || (g.hopThoai && !g.coNv), 40) || !g.map) throw new Dung(`không vào được game. ${g.hopThoai || `Máy chủ không gửi dữ liệu nhân vật (có thể khác phiên bản ${PHIEN_BAN})`}`);
+    this.ghi(`Đã vào game: ${g.ten}, ${g.map.ten} khu ${g.map.khu}`); await this.ngu(1); await this.xemDe(true);
+    if (!p.diem) { // lần đầu: chốt chỗ treo
+      const m = g.map; p.sm0 = g.de.sm;
+      if (cf.map === null) { if (m.id === g.nha()) throw new Dung('nhân vật đang ở nhà, hãy chọn map treo hoặc ra chỗ cần treo rồi thoát game'); p.diem = { id: m.id, ten: m.ten, khu: m.khu, x: m.x, y: m.y }; }
+      else p.diem = { id: cf.map, ten: MAPS[cf.map].ten, khu: null, x: null, y: null };
+    }
+    await this.raChoTreo();
+    for (;;) {
+      await this.ngu(3);
+      if (g.chet) {
+        this.ghi('Sư phụ bị hạ, về nhà'); const n = g.lanMap; g.gui(-15);
+        if (!await this.cho(() => g.lanMap > n, 15)) throw new Dung('không về nhà được sau khi bị hạ');
+        await this.layDau(); await this.raChoTreo(); continue;
+      }
+      if (g.map.id !== p.diem.id) await this.raChoTreo();
+      const de = await this.xemDe(); if (![2, 4].includes(de.tt)) g.gui(-108, goi('b', 2)); // bảo đệ tử tấn công
+      const doi = (de.hp > 0 && ['hp', 'mp', 'tl'].some(a => de[a] < de[a + 'max'] * NGUONG)) || g.hp < g.hpmax * NGUONG;
+      if (!doi) continue;
+      if (g.so(DAU) > 0) this.dungDo(DAU);
+      else { this.ghi('Hết đậu, về nhà lấy'); await this.denMap(g.nha(), MAPS[g.nha()].ten); p.chuyen++; await this.layDau(); await this.raChoTreo(); }
+    }
+  }
+
+  async xemDe(dau = false) {
+    const g = this.g, t = Date.now(); g.gui(-107, goi('b', 0));
+    if (!await this.cho(() => g.de && g.de.luc >= t, 10) && (dau || Date.now() - g.de.luc > 60000)) throw new Dung('không đọc được thông tin đệ tử (nhân vật chưa có đệ tử, hoặc máy chủ khác phiên bản)');
+    const c = this.ls[this.ls.length - 1]; // 15 giây 1 mốc; quá 2000 mốc thì bỏ bớt một nửa
+    if (!c || Date.now() / 1000 - c[0] >= 15) this.ls.push([Math.floor(Date.now() / 1000), g.de.sm]);
+    if (this.ls.length > 2000) this.ls = this.ls.filter((_, i) => i % 2 === 0);
+    return g.de;
+  }
+
+  dungDo(ids) { const o = this.g.tui.find(x => x && ids.includes(x[0])); if (!o) return false; this.g.gui(-43, goi('bbbh', 0, 1, -1, o[0])); return true; }
+
+  /** Đi từng bước ngắn như người chơi. */
+  async di(x, y) {
+    const m = this.g.map, x0 = m.x, y0 = m.y, n = Math.max(1, Math.floor(Math.max(Math.abs(x - x0), Math.abs(y - y0)) / 45));
+    for (let k = 1; k <= n; k++) {
+      if (this.g.map !== m) return;
+      m.x = Math.round(x0 + (x - x0) * k / n); m.y = Math.round(y0 + (y - y0) * k / n);
+      this.g.gui(-7, goi('bhh', y !== y0 ? 1 : 0, m.x, m.y)); await this.ngu(.12);
+    }
+  }
+
+  async quaCong(den) {
+    const g = this.g, m = g.map, mau = MAPS[m.id].cong.find(c => c[7] === den)[0], c = m.cong.find(x => x[6].trim().toLowerCase() === mau.trim().toLowerCase());
+    if (!c) throw new Dung(`${m.ten} không có cổng sang ${mau}`);
+    for (let i = 0; i < 3; i++) {
+      const n = g.lanMap; await this.di((c[0] + c[2]) >> 1, c[3]); g.gui(c[5] ? -33 : -23);
+      if (await this.cho(() => g.lanMap > n, 6)) { await this.ngu(1); return; }
+    }
+    throw new Dung(`không qua được cổng sang ${mau}: ${g.tin[0] || ''}`);
+  }
+
+  /** Dùng capsule; false nếu không có capsule hoặc không có dòng cần chọn. */
+  async bay(chon) {
+    const g = this.g; g.capsule = null;
+    if (!this.dungDo(CAPSULE) || !await this.cho(() => g.capsule, 8)) return false;
+    const i = g.capsule.findIndex(chon); if (i < 0) return false;
+    const n = g.lanMap; g.gui(-91, goi('b', i)); return this.cho(() => g.lanMap > n, 15);
+  }
+
+  async denMap(den, ten) {
+    const g = this.g, d = duongDi(g.map.id, den), cu = ten.trim().toLowerCase();
+    const veNha = t => t === 'Về nhà';
+    if (!d || d.length > 2) {
+      if (await this.bay(den === g.nha() ? veNha : t => t.split(':').pop().trim().toLowerCase() === cu)) await this.ngu(1);
+      else if (!d && den !== g.nha() && await this.bay(veNha)) await this.ngu(1); // capsule không có map đó: về nhà rồi đi bộ
+    }
+    for (let i = 0; i < 40; i++) {
+      if (g.map.id === den) return;
+      const x = duongDi(g.map.id, den); if (!x) break;
+      await this.quaCong(x[0]);
+    }
+    throw new Dung(`không đi tới ${ten} được: cần capsule (193 / 194) trong hành trang, hoặc chọn map đi bộ được từ nhà`);
+  }
+
+  async raChoTreo() {
+    const g = this.g, d = this.p.diem;
+    if (g.map.id !== d.id) { this.ghi('Ra ' + d.ten); await this.denMap(d.id, d.ten); }
+    if (d.x === null) { // map chọn từ danh sách: đứng cạnh con quái ở giữa map
+      const q = [...g.map.quai].sort((a, b) => a[0] - b[0]); if (!q.length) throw new Dung(`${d.ten} không có quái`);
+      [d.x, d.y] = q[q.length >> 1]; d.khu = g.map.khu;
+    }
+    if (d.khu !== g.map.khu) { const n = g.lanMap; await this.ngu(5); g.gui(21, goi('b', d.khu)); if (!await this.cho(() => g.lanMap > n, 6)) this.ghi(`Khu ${d.khu} đầy, treo ở khu ${g.map.khu}`); }
+    await this.di(d.x, d.y); g.gui(-108, goi('b', 2)); this.ghi(`Đang treo ở ${g.map.ten} khu ${g.map.khu}, còn ${g.so(DAU)} đậu`);
+  }
+
+  /** Thu hoạch cây đậu thần ở nhà. Chỉ bấm khi mục đầu là "Thu hoạch": không bao giờ bấm mục tốn ngọc. */
+  async layDau() {
+    const g = this.g;
+    for (;;) {
+      g.cay = null; g.gui(-34, goi('b', 2)); if (!await this.cho(() => g.cay, 10)) throw new Dung('không thấy cây đậu thần ở nhà');
+      const [co, toiDa] = g.cay, truoc = g.so(DAU);
+      if (co > 0) {
+        g.menuCay = null; g.gui(-34, goi('b', 1)); await this.cho(() => g.menuCay, 8);
+        if (!g.menuCay?.[0]?.toLowerCase().startsWith('thu')) throw new Dung('cây đậu thần đang nâng cấp, không thu hoạch được');
+        g.gui(22, goi('bbb', NPC_DAU_THAN, 0, 0)); await this.cho(() => g.so(DAU) > truoc, 5);
+      }
+      const n = g.so(DAU); if (n >= Math.max(1, toiDa >> 1) || (n && n === truoc && co)) break; // đủ dùng, hoặc túi đã đầy đậu
+      this.tt = `Ở nhà chờ cây ra đậu (có ${n}, cây ${g.cay[0]}/${toiDa})`; await this.ngu(30);
+    }
+    this.ghi(`Đã lấy đậu: ${g.so(DAU)} viên`);
+  }
+
+  trangThai() {
+    const { g, p } = this, m = g?.map, de = g?.de || null;
+    return { chay: this.chay, loi: this.loi, tt: this.tt || '', nk: this.nk, giay: this.chay ? Math.floor((Date.now() - p.batDau) / 1000) : 0, chuyen: p.chuyen, may: this.may,
+      nv: g?.ten || null, hp: g && [g.hp, g.hpmax], dau: g && g.so(DAU), capsule: !!g && g.so(CAPSULE) > 0, de, nguong: NGUONG, tang: de && p.sm0 !== null ? de.sm - p.sm0 : 0, tin: g?.tin || [],
+      map: m ? { id: m.id, ten: m.ten, khu: m.khu, x: m.x, y: m.y, quai: m.quai, cong: m.cong.map(c => [c[0], c[1], c[2], c[3], c[6]]) } : null, diem: p.diem };
+  }
+  lichSu() { const l = this.ls, b = Math.max(1, Math.floor(l.length / 300)); return l.filter((_, i) => i % b === 0 || i === l.length - 1); }
+}

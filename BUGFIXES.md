@@ -3146,3 +3146,4 @@ Bản cũ gần như không có tác dụng: điểm map tính bằng sức mạ
 - Thêm `tools/treo-ca-nhan`: chương trình treo up đệ tử cho 1 tài khoản của chính mình, trang điều khiển chỉ mở trên máy đang chạy. Không đụng tới server game.
 - `tools/treo-ca-nhan`: giao diện mới tách ra `web/index.html` (sơ đồ map, biểu đồ sức mạnh đệ tử, thanh HP / KI / thể lực, nhật ký, sáng / tối, điện thoại).
 - Treo đệ tử: trang điều khiển từ xa trên Cloudflare (Worker riêng `nro-treo`, nguồn `cloudflare/treo`), mở bằng khoá riêng trong `tools/treo-ca-nhan/cloudflare.json` (không đưa lên git). Không đụng `nro-web`.
+- Treo đệ tử chạy hẳn trên Cloudflare (`cloudflare/treo/bot.js`, Durable Object), không cần máy bật `treo.py`; tự vào lại khi Cloudflare khởi động lại nếu chọn. Sửa lỗi cả hai bản: map không có trong capsule thì về nhà rồi đi bộ.
