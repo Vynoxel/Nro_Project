@@ -151,8 +151,10 @@ $('mo-khoa').onsubmit=e=>{e.preventDefault();localStorage.khoa=$('khoa').value.t
 if(XA){$('o-nho').hidden=false;$('giu').textContent='Treo chạy trên Cloudflare: đóng trang, tắt máy vẫn treo tiếp.'}
 // cổng theo danh sách máy chủ TeaMobi gửi cho client (01/01/2027), mặc định 14445
 const CONG={8:14446,9:14447,13:14446,14:18001},SV=Object.fromEntries(Array.from({length:15},(_,i)=>[i+1,'dragon'+(i+1)+'.teamobi.com:'+(CONG[i+1]||14445)]));
-for(const i in SV)$('sv').append(new Option('Vũ trụ '+i,i));$('sv').append(new Option('Máy chủ khác','khac'));
-const tenMay=m=>{const i=Object.keys(SV).find(i=>SV[i]===m);return i?'Vũ trụ '+i:m};
+Object.assign(SV,{'Super 1':'112.213.85.35:14446','Super 2':'103.77.167.153:17001','Super 3':'125.212.212.1:17001'});
+const tenSv=i=>isNaN(i)?i:'Vũ trụ '+i;
+for(const i in SV)$('sv').append(new Option(tenSv(i),i));$('sv').append(new Option('Máy chủ khác','khac'));
+const tenMay=m=>{const i=Object.keys(SV).find(i=>SV[i]===m);return i?tenSv(i):m};
 const doiSv=()=>{const k=$('sv').value==='khac';$('khac').hidden=!k;$('host').required=$('port').required=k};$('sv').onchange=doiSv;
 for(const i of['sv','host','port','user'])$(i).value=localStorage[i]||$(i).value;
 doiSv();
